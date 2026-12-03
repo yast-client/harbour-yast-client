@@ -109,6 +109,7 @@ Page {
                 SettingsAppearance {}
                 SettingsStorage {}
                 SettingsAdvanced {}
+                SettingsLanguage {}
             }
         }
 

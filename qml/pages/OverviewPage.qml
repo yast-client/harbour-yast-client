@@ -222,10 +222,6 @@ Page {
             case 'settingsSectionPrivacyAndSecurity':
                 area = 'privacy'
                 break
-            case 'settingsSectionLanguage':
-                // all subsections lead to translation settings, which are located in behavior right now
-                if (subsection) area = 'behavior'
-                break
             case 'settingsSectionAppearance':
                 area = 'appearance'
                 break
@@ -234,6 +230,9 @@ Page {
                 break
             case 'settingsSectionDataAndStorage':
                 area = 'storage'
+                break
+            case 'settingsSectionLanguage':
+                area = 'language'
                 break
             case 'settingsSectionFeatures':
                 tdLibWrapper.getInternalLinkType(tdData.options.t_me_url + sharedStrings.featuresUsername)

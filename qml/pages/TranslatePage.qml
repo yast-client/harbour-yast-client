@@ -70,112 +70,35 @@ Page {
 
     Component {
         id: languageSelectionPageComponent
-        Page {
-            SilicaListView {
-                id: languageSelectionView
-                anchors.fill: parent
-
-                property string searchQuery: headerItem ? headerItem.query : ''
-
-                currentIndex: -1 // don't steal focus from search field
-
-                model: SortFilterProxyModel {
-                    sourceModel: ListModel {
-                        id: languagesModel
-                        Component.onCompleted: {
-                            append({lang: '', name: qsTr("Default", "Default language for AI summary")})
-                            supportedLanguages.forEach(function(lang) {
-                                append({
-                                           lang: lang,
-                                           name: Qt.locale(lang).nativeLanguageName,
-                                           //isDevice: deviceLanguageSupported && lang === deviceLanguage
-                                       })
-                            })
-                        }
-                    }
-
-                    filters: AllOf {
-                        ValueFilter {
-                            enabled: !summary
-                            roleName: 'lang'
-                            inverted: true
-                            value: ''
-                        }
-                        AnyOf {
-                            enabled: !!languageSelectionView.searchQuery
-                            RegExpFilter {
-                                roleName: 'lang'
-                                pattern: languageSelectionView.searchQuery
-                            }
-                            RegExpFilter {
-                                roleName: 'name'
-                                pattern: languageSelectionView.searchQuery
-                            }
-                        }
-                    }
-
-                    sorters: FilterSorter {
-                        enabled: deviceLanguageSupported
-                        ValueFilter {
-                            enabled: deviceLanguageSupported
-                            roleName: 'lang'
-                            value: deviceLanguage
-                        }
-                    }
+        ChooseLanguagePage {
+            sourceModel: ListModel {
+                id: languagesModel
+                function addSummaryDefault() {
+                    insert(0, {lang: '', name: qsTr("Default", "Default language for AI summary")})
                 }
-
-                header: Column {
-                    width: parent.width
-                    property alias query: languageSearchField.text
-
-                    PageHeader { title: qsTr("Language") }
-                    SearchField { id: languageSearchField }
+                Component.onCompleted: {
+                    if (summary) addSummaryDefault()
+                    supportedLanguages.forEach(function(lang) {
+                        append({
+                            lang: lang,
+                            name: Qt.locale(lang).nativeLanguageName,
+                            //isDevice: deviceLanguageSupported && lang === deviceLanguage
+                        })
+                    })
                 }
-
-                delegate: BackgroundItem {
-                    id: languageItem
-                    height: languageColumn.height
-
-                    onClicked: {
-                        page.language = lang
-                        pageStack.pop()
-                    }
-
-                    property bool isDeviceLanguage: deviceLanguageSupported && lang === deviceLanguage
-
-                    Column {
-                        id: languageColumn
-                        x: Theme.horizontalPageMargin
-                        width: parent.width - 2*x
-
-                        Label {
-                            id: mainLabel
-                            width: parent.width
-                            wrapMode: Text.Wrap
-                            text: name || lang
-                            highlighted: languageItem.highlighted || lang === page.language
-                        }
-
-                        Label {
-                            width: parent.width
-                            visible: !!name || isDeviceLanguage
-                            height: visible ? implicitHeight : 0
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            wrapMode: Text.Wrap
-                            text: isDeviceLanguage ?
-                                      (name
-                                       ? qsTr("%2Device Language%3 (%1)", "Indicator in language selection page for translation that a certain language is currently set as the device language").arg(lang)
-                                       : '%1'+qsTr("Device Language")+'%2')
-                                      .arg(highlighted ? '' : '<font color="'+Theme.secondaryHighlightColor+'">').arg(highlighted ? '' : '</font>')
-                                    : lang
-                            highlighted: mainLabel.highlighted
-                            color: highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
-                        }
-                    }
-                }
-
-                VerticalScrollDecorator {}
             }
+            Connections {
+                target: page
+                onSummaryChanged:
+                    if (summary)
+                        languagesModel.addSummaryDefault()
+                    else if (languagesModel.get(0).lang == '')
+                        languagesModel.remove(0)
+            }
+            deviceLanguage: page.deviceLanguage
+            showDeviceLanguage: deviceLanguageSupported
+            currentLanguage: page.language
+            onLanguageChosen: page.language = language
         }
     }
 

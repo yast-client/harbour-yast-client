@@ -76,15 +76,6 @@ AccordionItem {
 
             TextSwitch {
                 width: parent.columnWidth
-                checked: appSettings.showTranslateOption
-                text: qsTr("Show translate option for messages")
-                //description: qsTr("For messages and ...")
-                automaticCheck: false
-                onClicked: appSettings.showTranslateOption = !checked
-            }
-
-            TextSwitch {
-                width: parent.columnWidth
                 checked: yaqtSettings.sendMarkdown
                 text: qsTr("Parse markdown when sending messages")
                 automaticCheck: false

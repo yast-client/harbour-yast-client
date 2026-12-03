@@ -50,6 +50,17 @@ int main(int argc, char *argv[]) {
             outgoingSoundPath = SailfishApp::pathTo("assets/message_outgoing.wav");
     QScopedPointer<MainHelper::AppContext> appContext(MainHelper::registerTypes(argc, argv, view));
 
+    QLocale locale;
+    if (locale != QLocale::system()) {
+        QTranslator *translator = new QTranslator();
+        if (translator->load(locale, "harbour-yast-client", "-", SailfishApp::pathTo("translations").toLocalFile()))
+            app->installTranslator(translator);
+        else {
+            WARN("Custom language translator could not be loaded");
+            delete translator;
+        }
+    }
+
     MyNotificationManager *notificationManager = new MyNotificationManager(appContext->tdLibWrapper, appContext->settings, appContext->tdLibWrapper->getUtilities(), appContext->mceInterface, appContext->dbusAdaptor,
 #ifdef NO_HARBOUR_COMPLIANCE
                                                                    appContext->callsManager,
