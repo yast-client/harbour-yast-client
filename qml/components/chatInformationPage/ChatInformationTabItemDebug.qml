@@ -23,21 +23,13 @@ ChatInformationTabItemBase {
             width: tabBase.width - Theme.horizontalPageMargin * 2
             x: Theme.horizontalPageMargin
 
-            InformationTextItem {
-                headerText: "chatInformation"
-                text:chatInformationPage.chatInformation ?  JSON.stringify(chatInformationPage.chatInformation, null, 2) : ""
-                isLinkedLabel: true
-            }
-            InformationTextItem {
-                headerText: "groupInformation"
-                text: chatInformationPage.groupInformation ? JSON.stringify(chatInformationPage.groupInformation, null, 2) : ""
-                isLinkedLabel: true
-            }
-
-            InformationTextItem {
-                headerText: "groupFullInformation"
-                text: chatInformationPage.groupFullInformation ? JSON.stringify(chatInformationPage.groupFullInformation, null, 2) : ""
-                isLinkedLabel: true
+            Repeater {
+                model: ['chatInformation', 'userInformation', 'groupInformation', 'userFullInformation', 'groupFullInformation', 'communityInfo']
+                InformationTextItem {
+                    headerText: modelData
+                    text: chatInformationPage[modelData] ? JSON.stringify(chatInformationPage[modelData], null, 2) : ''
+                    isLinkedLabel: true
+                }
             }
         }
 
