@@ -126,7 +126,7 @@ Page {
             function translate() {
                 pageStack.push(Qt.resolvedUrl("TranslatePage.qml"), {
                                                               getExtra: function() { return "debug" },
-                                                              sourceText: utilities.newFormattedText(translateArea.text)
+                                                              sourceText: {text: translateArea.text}
                                                           })
             }
             TextArea {

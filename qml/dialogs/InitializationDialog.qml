@@ -168,6 +168,7 @@ Dialog {
                     Column {
                         width: parent.width
                         spacing: Theme.paddingLarge
+                        focus: true
 
                         TextField {
                             id: phoneField
@@ -249,7 +250,7 @@ Dialog {
 
                         labelComponent: Label {
                             width: parent.width
-                            visible: tdLibWrapper.authorizationStateData.code_info.type['@type'] == 'authenticationCodeTypeFragment'
+                            visible: tdLibWrapper.authorizationStateData.code_info.type['@type'] === 'authenticationCodeTypeFragment'
                             text: visible ? ('<a href="%1">'.arg(tdLibWrapper.authorizationStateData.code_info.type.url) + qsTr("Open Fragment") + '</a>') : ''
                             font.pixelSize: Theme.fontSizeSmall
                             truncationMode: TruncationMode.Fade

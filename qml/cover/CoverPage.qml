@@ -34,7 +34,7 @@ CoverBackground {
                 text: Functions.getShortenedCount(unreadMessageCount)
             }
             Label {
-                text: qsTr("unread messages", "", unreadMessageCount)
+                text: qsTr("unread messages", "Keep short if possible", unreadMessageCount)
                 font.pixelSize: Theme.fontSizeExtraSmall
                 width: parent.width - unreadMessagesCountText.width - Theme.paddingMedium
                 wrapMode: Text.Wrap
