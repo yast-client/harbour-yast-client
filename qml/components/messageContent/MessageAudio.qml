@@ -10,7 +10,6 @@ import "../../js/twemoji.js" as Emoji
 import "../../js/functions.js" as Functions
 import "../../js/debug.js" as Debug
 
-
 MessageContentFileInfoBase {
     id: contentItem
 
@@ -19,9 +18,13 @@ MessageContentFileInfoBase {
     minithumbnail: rawMessage.content.audio.album_cover_minithumbnail
 
     property string durationText: (audioPlayer.position > 0 || audioPlayer.playbackState === Audio.PlayingState ? (Format.formatDuration(audioPlayer.position/1000, Formatter.DurationShort)+" / ") : "") + Format.formatDuration(contentItem.duration > 0 ? contentItem.duration : (audioPlayer.duration/1000), Formatter.DurationShort)
+    property string performer: rawMessage.content.audio.performer
+    property string title: rawMessage.content.audio.title
+    property string fileName: rawMessage.content.audio.file_name
 
-    primaryText: Emoji.emojify(rawMessage.content.audio.performer, primaryLabel.font.pixelSize)
-    secondaryText: Emoji.emojify(rawMessage.content.audio.title, secondaryLabel.font.pixelSize)
+    primaryText: Emoji.emojify(performer || title || fileName, primaryLabel.font.pixelSize)
+    // Don't show the info twice
+    secondaryText: Emoji.emojify(performer ? (title || fileName) : (title ? fileName : ''), secondaryLabel.font.pixelSize)
     tertiaryLabel.visible: (duration || (audioPlayer.duration/1000)) > 0
     tertiaryText: durationText
 
