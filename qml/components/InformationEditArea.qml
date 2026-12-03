@@ -7,19 +7,22 @@ import Sailfish.Silica 1.0
 
 Column {
     id: editAreaColumn
-    width: parent.width
-    visible: canEdit || !!text
+    x: Theme.horizontalPageMargin
+    width: parent.width - 2*x
+    visible: show
 
     property bool canEdit: true
     property bool hideEditButton
     property alias headerText: editAreaHeader.text
     property string emptyPlaceholderText
-    property string text
+    property var formattedText
+    property string text: formattedText ? utilities.enhanceMessageText(formattedText) : ''
     property bool multiLine
     property bool headerLeftAligned
+    property bool show: canEdit || !!text
 
     property bool isEditing
-    property string editText: text
+    property string editText: formattedText ? formattedText.text : text
     property alias textItem: editAreaTextItem
     property Item editItem: multiLine ? editAreaTextArea : editAreaTextField
 
@@ -72,6 +75,7 @@ Column {
             visible: !isEditing
             anchors.verticalCenter: parent.verticalCenter
             text: editAreaColumn.text || emptyPlaceholderText
+            x: 0
             width: parent.width - editAreaButton.width
         }
         IconButton {

@@ -30,7 +30,9 @@ Page {
 
     property bool translateDisabled
 
+    property string extra
     property var getExtra: function() {
+        if (page.extra) return page.extra
         return (summary ? 'summarizeMessage' : 'msgtr') + chatId + ':' + messageId + language
     }
 

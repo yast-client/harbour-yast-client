@@ -125,7 +125,7 @@ Page {
             SectionHeader { text: "Translating" }
             function translate() {
                 pageStack.push(Qt.resolvedUrl("TranslatePage.qml"), {
-                                                              getExtra: function() { return "debug" },
+                                                              extra: 'debug',
                                                               sourceText: {text: translateArea.text}
                                                           })
             }

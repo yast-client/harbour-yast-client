@@ -326,261 +326,237 @@ SilicaFlickable {
                 right: parent.right
             }
 
-            Column {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2*x
+            Label {
+                id: copyIdText
+                x: Math.max(headerItem.x + imageContainer.x + (imageContainer.width - width)/2, 0)
+                text: chatId
+                font.pixelSize: Theme.fontSizeSmall
+                color: copyIdMouseArea.pressed ? palette.secondaryHighlightColor : palette.highlightColor
+                visible: !!text
 
-                Label {
-                    id: copyIdText
-                    x: Math.max(headerItem.x + imageContainer.x - parent.x + (imageContainer.width - width)/2, 0)
-                    text: chatId
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: copyIdMouseArea.pressed ? palette.secondaryHighlightColor : palette.highlightColor
-                    visible: !!text
-
-                    MouseArea {
-                        id: copyIdMouseArea
-                        anchors {
-                            fill: parent
-                            margins: -Theme.paddingLarge
-                        }
-                        onClicked: {
-                            Clipboard.text = copyIdText.text
-                            appNotification.show(qsTr("ID has been copied to the clipboard."));
-                        }
+                MouseArea {
+                    id: copyIdMouseArea
+                    anchors {
+                        fill: parent
+                        margins: -Theme.paddingLarge
+                    }
+                    onClicked: {
+                        Clipboard.text = copyIdText.text
+                        appNotification.show(qsTr("ID has been copied to the clipboard."));
                     }
                 }
+            }
 
-                Label {
-                    width: parent.width
-                    topPadding: Theme.paddingSmall
-                    bottomPadding: Theme.paddingSmall
-                    visible: !!(userFullInformation && userFullInformation.uses_unofficial_app)
-                    text: qsTr("%1 uses an unofficial Telegram client. Messages to this user may be less secure")
-                            .arg(chatInformation.title)
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: palette.secondaryHighlightColor
-                    wrapMode: Text.Wrap
-                }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
+                topPadding: Theme.paddingSmall
+                bottomPadding: Theme.paddingSmall
+                visible: !!(userFullInformation && userFullInformation.uses_unofficial_app)
+                text: qsTr("%1 uses an unofficial Telegram client. Messages to this user may be less secure")
+                        .arg(chatInformation.title)
+                font.pixelSize: Theme.fontSizeSmall
+                color: palette.secondaryHighlightColor
+                wrapMode: Text.Wrap
+            }
+
+            InformationEditArea {
+                id: titleEditArea
+                canEdit: canChangeGroupInfo
+                visible: canEdit
+                headerText: qsTr("Chat Title", "group title header")
+                text: chatInformation.title
+
+                onSaveButtonClicked:
+                    if (!editItem.errorHighlight)
+                        tdLibWrapper.setChatTitle(chatInformation.id, textValue)
+                    else isEditing = true
+
+                onTextEdited:
+                    if (textValue.length > 0 && textValue.length < 129) {
+                        editItem.errorHighlight = false
+                        editItem.label = editItem.placeholderText = ''
+                    } else {
+                        editItem.label = qsTr("Enter 1-%Ln characters", '', 128)
+                        editItem.placeholderText = editItem.label
+                        editItem.errorHighlight = true
+                    }
+            }
+
+            InformationListItemBase {
+                contentHeight: infoEditArea.height
+                innerItem: infoEditArea
+                showTranslate: true
 
                 InformationEditArea {
-                    id: titleEditArea
-                    canEdit: canChangeGroupInfo
-                    visible: canEdit
-                    headerText: qsTr("Chat Title", "group title header")
-                    text: chatInformation.title
-
-                    onSaveButtonClicked:
-                        if (!editItem.errorHighlight)
-                            tdLibWrapper.setChatTitle(chatInformation.id, textValue)
-                        else isEditing = true
-
-                    onTextEdited:
-                        if (textValue.length > 0 && textValue.length < 129) {
-                            editItem.errorHighlight = false
-                            editItem.label = editItem.placeholderText = ''
-                        } else {
-                            editItem.label = qsTr("Enter 1-%Ln characters", '', 128)
-                            editItem.placeholderText = editItem.label
-                            editItem.errorHighlight = true
-                        }
-                }
-
-                InformationEditArea {
+                    id: infoEditArea
                     canEdit: isSavedMessages || titleEditArea.canEdit
                     emptyPlaceholderText: qsTr("There is no information text available, yet.")
                     headerText: isPrivateOrSecretChat ? qsTr("Bio", "user bio header") : qsTr("Info", "group or user infotext header")
                     multiLine: true
-                    text: (isPrivateOrSecretChat ? utilities.enhanceMessageText(userFullInformation.bio) : chatInformationPage.groupFullInformation.description) || ""
-                    editText: (isPrivateOrSecretChat ? userFullInformation.bio.text : chatInformationPage.groupFullInformation.description) || ''
+                    formattedText: isPrivateOrSecretChat ? userFullInformation.bio : null
+                    text: (isPrivateOrSecretChat ? utilities.enhanceMessageText(userFullInformation.bio) : chatInformationPage.groupFullInformation.description) || ''
                     onSaveButtonClicked:
                         if (isPrivateOrSecretChat) // own bio
                             tdLibWrapper.setBio(textValue)
-                        else tdLibWrapper.setChatDescription(chatInformationPage.chatInformation.id, textValue) // group
+                        else tdLibWrapper.setChatDescription(chatInformationPage.chatInformation.id, textValue) // group/channel
                 }
+            }
+
+            InformationListItemBase {
+                innerItem: phoneItem
+                copyOnClick: false
+                copiedText: qsTr("Phone copied to clipboard")
 
                 InformationTextItem {
-                    headerText: qsTr("Phone Number", "user phone number header")
-                    text: (chatInformationPage.isPrivateOrSecretChat && userInformation.phone_number ? "+"+userInformation.phone_number : "") || ""
-                    isLinkedLabel: true
-                }
-
-                ListItem {
-                    id: usernameListItem
-                    x: -Theme.horizontalPageMargin
+                    id: phoneItem
+                    x: Theme.horizontalPageMargin
                     width: parent.width - 2*x
-                    contentHeight: usernameItem.height + additionalUsernamesLabel.height + additionalUsernamesLabel.anchors.topMargin
-                    visible: !!usernameItem.text
-                    contentItem.color: 'transparent'
+                    headerText: collectible ? qsTr("Anonymous Number", "user phone number header") : qsTr("Mobile", "user phone number header")
+                    text: (isPrivateOrSecretChat && userInformation.phone_number ? '+'+userInformation.phone_number : '') || ''
 
-                    InformationEditArea {
-                        id: usernameItem
-                        x: Theme.horizontalPageMargin
-                        width: parent.width - 2*x
-                        headerText: qsTr("Username", "header")
-                        canEdit: isSavedMessages || (isSupergroup && isGroupCreator)
-                        hideEditButton: true
-                        textItem.highlight: true
-                        text: '@'+chatInformationPage.username
-                        // Don't allow adding a username here (instead, for self - in profile settings, for groups/channels - in settings tab (TODO on this))
-                        visible: !!chatInformationPage.username
-
-                        function copyUsername(username) {
-                            Clipboard.text = '@'+username
-                            appNotification.show(qsTr("Username has been copied to the clipboard"))
-                        }
-
-                        function clickUsername(username, menu) {
-                            if (!username) {
-                                var cords = usernameItem.mapFromItem(usernameListItem, usernameListItem.mouseX, usernameListItem.mouseY)
-                                username = additionalUsernamesLabel.linkAt(cords.x, cords.y) || chatInformationPage.username
-                            }
-                            var collectible = chatInformationPage.usernames.collectible_usernames
-                            var isCollectible = collectible && collectible.indexOf(username) > 0
-                            if (menu || isCollectible)
-                                usernameListItem.openMenu({collectible: isCollectible, username: username})
-                            else
-                                copyUsername(username)
-                        }
-                    }
-                    Label {
-                        id: additionalUsernamesLabel
-                        x: Theme.horizontalPageMargin
-                        width: parent.width - 2*x
-                        anchors {
-                            top: usernameItem.bottom
-                            topMargin: Theme.paddingSmall
-                        }
-                        wrapMode: Text.Wrap
-                        text: {
-                            var usernames = chatInformationPage.usernames.active_usernames
-                            if (!usernames || usernames.length < 2) return ''
-                            usernames = usernames.slice(1) // Skip first (primary) username
-                            return qsTr("also %1", "Additional usernames of a user or a channel")
-                                .arg(usernames.map(function (username) { return '<a href="'+username+'">@'+username+'</a>' }).join(', '))
-
-                        }
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: palette.secondaryColor
-                        linkColor: palette.secondaryHighlightColor
-                        onLinkActivated: usernameItem.clickUsername(link)
-                    }
-
-                    openMenuOnPressAndHold: false
-                    onClicked: usernameItem.clickUsername()
-                    onPressAndHold: usernameItem.clickUsername(null, true)
-
-                    menu: Component {
-                        ContextMenu {
-                            property bool collectible
-                            property string username
-
-                            onUsernameChanged: {
-                                collectibleInfoLabel.infoText = ''
-                                learnMoreMenuItem.url = ''
-                                if (collectible) tdLibWrapper.getCollectibleItemInfo(username)
-                            }
-                            Connections {
-                                target: tdLibWrapper
-                                onCollectibleItemInfoReceived:
-                                    if (!isPhone && item == username) {
-                                        console.log(JSON.stringify(info))
-                                        collectibleInfoLabel.infoText = qsTr("%1 is a collectible username which was bought on %2 on %3 for %4",
-                                            "%1 is the username, %2 is the platform name (e.g. Fragment), %3 is the date the username was bought on, %4 is the paid cryptocurrency amount. Example: @snow is a collectible username which was bought on Fragment on Apr 23, 2024 for 100 Grams")
-                                            .arg('@'+username)
-                                            .arg('<font color="%1">Fragment</a>'.arg(palette.highlightColor))
-                                            .arg(Functions.getDateTimeTimepoint(info.purchase_date))
-                                            .arg(Currencies.formatCryptoAlsoRegularAmount(info))
-                                        learnMoreMenuItem.url = info.url
-                                    }
-                            }
-
-                            MenuLabel {
-                                id: collectibleInfoLabel
-                                visible: collectible
-                                property string infoText
-                                text: infoText || qsTr("Loading…")
-                            }
-                            MenuItem {
-                                text: qsTr("Copy username")
-                                onClicked: usernameItem.copyUsername()
-                            }
-                            MenuItem {
-                                text: qsTr("Copy link")
-                                onClicked: {
-                                    Clipboard.text = tdData.options.t_me_url + username
-                                    appNotification.show(qsTr("Link copied to clipboard"))
-                                }
-                            }
-                            MenuItem {
-                                id: learnMoreMenuItem
-                                text: qsTr("Learn more")
-                                property string url
-                                visible: collectible
-                                enabled: !!url
-                                onClicked: tdLibWrapper.getLinkWebBrowserType(url, true)
-                            }
-                        }
-                    }
+                    property bool collectible: isPrivateOrSecretChat && tdLibWrapper.phoneNumberIsAnonymous(userInformation.phone_number)
                 }
 
-                InformationTextItem {
-                    headerText: qsTr("Date of birth")
-                    property var birthdate: {
-                        if (!chatInformationPage.isPrivateOrSecretChat || !userFullInformation.birthdate)
-                            return null
-                        var birthdate = userFullInformation.birthdate
-                        return new Date(birthdate.year, birthdate.month-1, birthdate.day)
+                onClicked:
+                    if (phoneItem.collectible) openMenu()
+                    else Qt.openUrlExternally('tel:+' + userInformation.phone_number)
+                menu: Component {
+                    CollectibleMenu {
+                        collectible: phoneItem.collectible
+                        item: userInformation.phone_number
+                        isPhone: true
+                        infoTemplate: qsTr("%1 is a collectible phone number which was bought on %2 on %3 for %4",
+                                           "%1 is the phone number, %2 is the platform name (e.g. Fragment), %3 is the date the username was bought on, %4 is the paid cryptocurrency amount. Example: +88812345678 is a phone number username which was bought on Fragment on Apr 23, 2024 for 100 Grams")
+                        prefix: '+'
+                        copyText: qsTr("Copy phone number")
+                        copyLinkPrefix: '+'
                     }
-                    text: birthdate ? Format.formatDate(birthdate, userFullInformation.birthdate.year ? Formatter.DateMedium : Formatter.DateMediumWithoutYear) : ''
-                    // TODO: edit
                 }
+            }
+
+            InformationListItemBase {
+                id: usernameListItem
+                innerItem: usernameItem
+                contentHeight: usernameItem.height + additionalUsernamesLabel.height + additionalUsernamesLabel.anchors.topMargin*2
+                copyOnClick: false
+                copiedText: qsTr("Username has been copied to the clipboard")
+                visible: !!chatInformationPage.username
 
                 InformationEditArea {
-                    id: noteEditArea
-                    visible: isPrivateOrSecretChat && !isSavedMessages && !!userFullInformation.note
-                    headerText: qsTr("Note (only visible to you)")
-                    text: visible ? Emoji.emojify(utilities.enhanceMessageText(userFullInformation.note)) : ''
-                    multiLine: true
-                    editText: utilities.enhanceMessageText(tdLibWrapper.getMarkdownText(userFullInformation.note), true, false)
-                    onSaveButtonClicked:
-                        tdLibWrapper.setUserNote(userInformation.id, {text: textValue})
-                    onTextEdited: {
-                        var maxLength = tdData.options.user_note_text_length_max
-                        if (textValue.length <= maxLength) {
-                            editItem.description = ''
-                            editItem.errorHighlight = false
-                        } else {
-                            editItem.description = qsTr("Enter 0-%Ln characters", '', maxLength)
-                            editItem.errorHighlight = true
+                    id: usernameItem
+                    headerText: qsTr("Username", "header")
+                    canEdit: isSavedMessages || (isSupergroup && isGroupCreator)
+                    hideEditButton: true
+                    text: '@'+chatInformationPage.username
+                    // Don't allow adding a username here (instead, for self - in profile settings, for groups/channels - in settings tab (TODO on this))
+
+                    function clickUsername(username, menu) {
+                        if (!username) {
+                            var cords = usernameItem.mapFromItem(usernameListItem, usernameListItem.mouseX, usernameListItem.mouseY)
+                            username = additionalUsernamesLabel.linkAt(cords.x, cords.y) || chatInformationPage.username
                         }
+                        var collectible = chatInformationPage.usernames.collectible_usernames
+                        var isCollectible = collectible && collectible.indexOf(username) > 0
+                        if (menu || isCollectible)
+                            usernameListItem.openMenu({collectible: isCollectible, item: username})
+                        else
+                            usernameListItem.copy('@'+username)
                     }
                 }
+                Label {
+                    id: additionalUsernamesLabel
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2*x
+                    anchors {
+                        top: usernameItem.bottom
+                        topMargin: Theme.paddingSmall
+                    }
+                    wrapMode: Text.Wrap
+                    text: {
+                        var usernames = chatInformationPage.usernames.active_usernames
+                        if (!usernames || usernames.length < 2) return ''
+                        usernames = usernames.slice(1) // Skip first (primary) username
+                        return qsTr("also %1", "Additional usernames of a user or a channel")
+                            .arg(usernames.map(function (username) { return '<a href="'+username+'">@'+username+'</a>' }).join(', '))
 
-                SectionHeader {
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    visible: !!inviteLinkItem.text
-                    height: visible ? Theme.itemSizeExtraSmall : 0
-                    text: qsTr("Invite Link", "header")
+                    }
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: palette.secondaryColor
+                    linkColor: palette.secondaryHighlightColor
+                    onLinkActivated: usernameItem.clickUsername(link)
+                }
+
+                openMenuOnPressAndHold: false
+                onClicked: usernameItem.clickUsername()
+                onPressAndHold: usernameItem.clickUsername(null, true)
+
+                menu: Component {
+                    CollectibleMenu {
+                        infoTemplate: qsTr("%1 is a collectible username which was bought on %2 on %3 for %4",
+                                           "%1 is the username, %2 is the platform name (e.g. Fragment), %3 is the date the username was bought on, %4 is the paid cryptocurrency amount. Example: @snow is a collectible username which was bought on Fragment on Apr 23, 2024 for 100 Grams")
+                        prefix: '@'
+                        copyText: qsTr("Copy username")
+                    }
+                }
+            }
+
+            InformationTextItem {
+                headerText: qsTr("Date of birth")
+                property var birthdate: {
+                    if (!chatInformationPage.isPrivateOrSecretChat || !userFullInformation.birthdate)
+                        return null
+                    var birthdate = userFullInformation.birthdate
+                    return new Date(birthdate.year, birthdate.month-1, birthdate.day)
+                }
+                text: birthdate ? Format.formatDate(birthdate, userFullInformation.birthdate.year ? Formatter.DateMedium : Formatter.DateMediumWithoutYear) : ''
+                // TODO: edit
+            }
+
+            InformationEditArea {
+                id: noteEditArea
+                visible: isPrivateOrSecretChat && !isSavedMessages && !!userFullInformation.note
+                headerText: qsTr("Note (only visible to you)")
+                text: visible ? Emoji.emojify(utilities.enhanceMessageText(userFullInformation.note)) : ''
+                multiLine: true
+                editText: utilities.enhanceMessageText(tdLibWrapper.getMarkdownText(userFullInformation.note), true, false)
+                onSaveButtonClicked:
+                    tdLibWrapper.setUserNote(userInformation.id, {text: textValue})
+                onTextEdited: {
+                    var maxLength = tdData.options.user_note_text_length_max
+                    if (textValue.length <= maxLength) {
+                        editItem.description = ''
+                        editItem.errorHighlight = false
+                    } else {
+                        editItem.description = qsTr("Enter 0-%Ln characters", '', maxLength)
+                        editItem.errorHighlight = true
+                    }
+                }
+            }
+
+            SectionHeader {
+                visible: !!inviteLinkItem.text
+                text: qsTr("Invite Link", "header")
+                font.pixelSize: Theme.fontSizeExtraSmall
+            }
+
+            Row {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
+                visible: !!inviteLinkItem.text
+                InformationTextItem {
+                    id: inviteLinkItem
                     x: 0
+                    text: !chatInformationPage.isPrivateOrSecretChat ? chatInformationPage.groupFullInformation.invite_link.invite_link : ""
+                    width: parent.width - inviteLinkButton.width
                 }
-
-                Row {
-                    width: parent.width
-                    visible: !!inviteLinkItem.text
-                    InformationTextItem {
-                        id: inviteLinkItem
-                        text: !chatInformationPage.isPrivateOrSecretChat ? chatInformationPage.groupFullInformation.invite_link.invite_link : ""
-                        width: parent.width - inviteLinkButton.width
-                    }
-                    IconButton {
-                        id: inviteLinkButton
-                        icon.source: "image://theme/icon-m-clipboard"
-                        anchors.verticalCenter: inviteLinkItem.verticalCenter
-                        onClicked: {
-                            Clipboard.text = chatInformationPage.groupFullInformation.invite_link.invite_link
-                            appNotification.show(qsTr("The Invite Link has been copied to the clipboard."))
-                        }
+                IconButton {
+                    id: inviteLinkButton
+                    icon.source: "image://theme/icon-m-clipboard"
+                    anchors.verticalCenter: inviteLinkItem.verticalCenter
+                    onClicked: {
+                        Clipboard.text = chatInformationPage.groupFullInformation.invite_link.invite_link
+                        appNotification.show(qsTr("The Invite Link has been copied to the clipboard."))
                     }
                 }
             }
