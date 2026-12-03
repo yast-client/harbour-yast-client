@@ -100,8 +100,9 @@ set_target_properties(TDLib PROPERTIES
 )
 
 add_subdirectory(libs/opal/sfpm)
-add_subdirectory(yaqtlib)
+
 set(YAQT_QML_INSTALL_DIR "share/${CMAKE_PROJECT_NAME}/qml/modules/" CACHE PATH "" FORCE)
+add_subdirectory(yaqtlib)
 
 set(CMAKE_THREAD_PREFER_PTHREAD ON)
 
