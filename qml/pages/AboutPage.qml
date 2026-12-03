@@ -111,6 +111,13 @@ AboutPageBase {
             sources: "https://github.com/Wunderfitz/harbour-fernschreiber"
         },
         Attribution {
+            name: "yaqtlib"
+            description: qsTr("yaqtlib is a yet another Qt TDLib library. Extracted from YAST Client, it is designed for developing Telegram clients for Mer-based systems with ease.")
+            licenses: License { spdxId: 'GPL-3.0-only' }
+            entries: "roundedrectangle"
+            sources: "https://github.com/yast-client/yaqtlib"
+        },
+        Attribution {
             name: "TDLib"
             description: qsTr("Telegram Database Library (TDLib)")
             licenses: License { spdxId: 'BSL-1.0' }
@@ -134,6 +141,7 @@ AboutPageBase {
         },
         Attribution {
             name: "tlottie"
+            description: qsTr("Library for drawing Lottie animations")
             entries: "2026-present dkaraush"
             licenses: License { spdxId: 'MIT' }
             sources: "https://github.com/dkaraush/tlottie"
