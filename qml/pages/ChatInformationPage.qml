@@ -48,6 +48,7 @@ Page {
                                     || (groupInformation.status["@type"] === "chatMemberStatusCreator" && groupInformation.status.is_member)
                                     )
     readonly property bool isGroupCreator: isGroup && groupInformation.status["@type"] === "chatMemberStatusCreator"
+    readonly property bool canChangeGroupInfo: isGroup && Functions.hasGroupPermission('can_change_info', 'can_change_info', chatManager.permissions, groupInformation)
 
     property alias chatManager: chatManagerLoader.chatManager
     readonly property var chatInformation: chatManager.chatInformation
@@ -73,8 +74,11 @@ Page {
         id: profileAccentColor
         colorId: chatInformation.profile_accent_color_id
     }
-    palette.highlightColor: profileAccentColor.invalid ? Theme.highlightColor : profileAccentColor.colors[0]
-    palette.secondaryHighlightColor: profileAccentColor.invalid ? Theme.secondaryHighlightColor : profileAccentColor.colors[1]
+    palette {
+        highlightColor: profileAccentColor.invalid ? Theme.highlightColor : profileAccentColor.colors[0]
+        // TODO: utilize profile colors somewhere else too (where 2 or 3 different colors could fit together)
+        //secondaryHighlightColor: profileAccentColor.invalid ? Theme.secondaryHighlightColor : profileAccentColor.colors[1]
+    }
 
     onStatusChanged: {
         switch (status) {

@@ -7,8 +7,11 @@ import Sailfish.Silica 1.0
 
 Column {
     id: editAreaColumn
-    visible: canEdit || text !== ""
+    width: parent.width
+    visible: canEdit || !!text
+
     property bool canEdit: true
+    property bool hideEditButton
     property alias headerText: editAreaHeader.text
     property string emptyPlaceholderText
     property string text
@@ -17,17 +20,28 @@ Column {
 
     property bool isEditing
     property string editText: text
+    property alias textItem: editAreaTextItem
     property Item editItem: multiLine ? editAreaTextArea : editAreaTextField
 
     signal saveButtonClicked(string textValue)
-    signal editButtonClicked()
+    signal editButtonClicked
     signal textEdited(string textValue)
-    width: parent.width
 
+    function edit() {
+        isEditing = true
+        editItem.text = editText
+        editItem.forceActiveFocus()
+        editItem.cursorPosition = editAreaColumn.editItem.text.length
+        editButtonClicked()
+    }
+    function save() {
+        isEditing = false
+        saveButtonClicked(editItem.text)
+    }
 
     SectionHeader {
         id: editAreaHeader
-        height: parent.visible && text !== "" ? Theme.itemSizeExtraSmall : 0
+        height: parent.visible && text ? Theme.itemSizeExtraSmall : 0
         x: 0
         horizontalAlignment: headerLeftAligned ? Text.AlignLeft : Text.AlignRight
     }
@@ -37,58 +51,42 @@ Column {
 
         TextArea {
             id: editAreaTextArea
-            visible: editAreaColumn.isEditing && editAreaColumn.multiLine
             width: parent.width - editAreaButton.width
-            textLeftMargin: 0
             anchors.verticalCenter: parent.verticalCenter
+            visible: isEditing && multiLine
+            textLeftMargin: 0
             font.pixelSize: Theme.fontSizeMedium
         }
         TextField {
             id: editAreaTextField
-            visible: editAreaColumn.isEditing && !editAreaColumn.multiLine
             width: parent.width - editAreaButton.width
             anchors.verticalCenter: parent.verticalCenter
+            visible: isEditing && !multiLine
             textLeftMargin: 0
-            EnterKey.onClicked: {
-                editAreaColumn.isEditing = false;
-                editAreaColumn.saveButtonClicked(editAreaColumn.editItem.text);
-            }
-            EnterKey.iconSource: editAreaButton.icon.source
             font.pixelSize: Theme.fontSizeMedium
+            EnterKey.onClicked: save()
+            EnterKey.iconSource: editAreaButton.icon.source
         }
         InformationTextItem {
             id: editAreaTextItem
-            visible: !editAreaColumn.isEditing
+            visible: !isEditing
             anchors.verticalCenter: parent.verticalCenter
-            text: editAreaColumn.text || editAreaColumn.emptyPlaceholderText
+            text: editAreaColumn.text || emptyPlaceholderText
             width: parent.width - editAreaButton.width
         }
         IconButton {
             id: editAreaButton
-            visible: editAreaColumn.canEdit
+            visible: canEdit && (!hideEditButton || isEditing)
             width: visible ? Theme.itemSizeSmall : 0
-            icon.source: editAreaColumn.isEditing ? "image://theme/icon-m-accept" : "image://theme/icon-m-edit"
+            icon.source: isEditing ? "image://theme/icon-m-accept" : "image://theme/icon-m-edit"
             anchors.verticalCenter: parent.verticalCenter
-            onClicked: {
-                if(editAreaColumn.isEditing) {
-                    editAreaColumn.isEditing = false;
-                    editAreaColumn.saveButtonClicked(editAreaColumn.editItem.text);
-                } else {
-                    editAreaColumn.isEditing = true;
-                    editAreaColumn.editItem.text = editText
-                    editAreaColumn.editItem.forceActiveFocus();
-                    editAreaColumn.editItem.cursorPosition = editAreaColumn.editItem.text.length;
-                    editAreaColumn.editButtonClicked();
-                }
-            }
+            onClicked:
+                if (isEditing) save()
+                else edit()
         }
     }
     Connections {
         target: editItem
-        onTextChanged: {
-            if(editItem.focus) {
-                editAreaColumn.textEdited(editItem.text)
-            }
-        }
+        onTextChanged: if (editItem.focus) textEdited(editItem.text)
     }
 }

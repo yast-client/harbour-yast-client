@@ -335,3 +335,20 @@ function getWordBoundaries(text, cursorPosition) {
     }
     return wordBoundaries
 }
+
+function hasGroupPermission(memberPermission, adminPermission, chatPermissions, groupInfo) {
+    if (!groupInfo || !groupInfo.status) return false
+
+    switch (groupInfo.status['@type']) {
+    case 'chatMemberStatusCreator':
+        return true
+    case 'chatMemberStatusAdministrator':
+        return adminPermission ? groupInfo.status.rights[adminPermission] : true
+    case 'chatMemberStatusMember':
+        return chatPermissions[memberPermission]
+    case 'chatMemberStatusRestricted':
+        return groupInfo.status.permissions[memberPermission]
+    default:
+        return false
+    }
+}

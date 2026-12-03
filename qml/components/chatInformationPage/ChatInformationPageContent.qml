@@ -317,6 +317,8 @@ SilicaFlickable {
             id: groupInfoItem
             bottomPadding: tabViewLoader.active ? 0 : Theme.paddingLarge
             topPadding: Theme.paddingLarge
+                        // large image placeholder
+                        + (imageContainer.hasImage ? imageContainer.maxDimension : 0)
             anchors {
                 top: parent.top
                 left: parent.left
@@ -324,16 +326,8 @@ SilicaFlickable {
             }
 
             Column {
-                anchors {
-                    left: parent.left
-                    leftMargin: Theme.horizontalPageMargin
-                    right: parent.right
-                    rightMargin: Theme.horizontalPageMargin
-                }
-                Item { //large image placeholder
-                    width: parent.width
-                    height: imageContainer.hasImage ? imageContainer.maxDimension : 0
-                }
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2*x
 
                 Label {
                     id: copyIdText
@@ -341,7 +335,7 @@ SilicaFlickable {
                     text: chatId
                     font.pixelSize: Theme.fontSizeSmall
                     color: copyIdMouseArea.pressed ? palette.secondaryHighlightColor : palette.highlightColor
-                    visible: text !== ""
+                    visible: !!text
 
                     MouseArea {
                         id: copyIdMouseArea
@@ -370,14 +364,14 @@ SilicaFlickable {
 
                 InformationEditArea {
                     id: titleEditArea
+                    canEdit: canChangeGroupInfo
                     visible: canEdit
-                    canEdit: !chatInformationPage.isPrivateOrSecretChat && chatInformationPage.groupInformation.status && (chatInformationPage.groupInformation.status.can_change_info  || chatInformationPage.groupInformation.status["@type"] === "chatMemberStatusCreator")
                     headerText: qsTr("Chat Title", "group title header")
                     text: chatInformation.title
 
                     onSaveButtonClicked:
                         if (!editItem.errorHighlight)
-                            tdLibWrapper.setChatTitle(chatInformationPage.chatInformation.id, textValue);
+                            tdLibWrapper.setChatTitle(chatInformation.id, textValue)
                         else isEditing = true
 
                     onTextEdited:
@@ -390,14 +384,16 @@ SilicaFlickable {
                             editItem.errorHighlight = true
                         }
                 }
+
                 InformationEditArea {
                     canEdit: isSavedMessages || titleEditArea.canEdit
                     emptyPlaceholderText: qsTr("There is no information text available, yet.")
-                    headerText: qsTr("Info", "group or user infotext header")
+                    headerText: isPrivateOrSecretChat ? qsTr("Bio", "user bio header") : qsTr("Info", "group or user infotext header")
                     multiLine: true
-                    text: (chatInformationPage.isPrivateOrSecretChat ? utilities.enhanceMessageText(userFullInformation.bio) : chatInformationPage.groupFullInformation.description) || ""
+                    text: (isPrivateOrSecretChat ? utilities.enhanceMessageText(userFullInformation.bio) : chatInformationPage.groupFullInformation.description) || ""
+                    editText: (isPrivateOrSecretChat ? userFullInformation.bio.text : chatInformationPage.groupFullInformation.description) || ''
                     onSaveButtonClicked:
-                        if (chatInformationPage.isPrivateOrSecretChat) // own bio
+                        if (isPrivateOrSecretChat) // own bio
                             tdLibWrapper.setBio(textValue)
                         else tdLibWrapper.setChatDescription(chatInformationPage.chatInformation.id, textValue) // group
                 }
@@ -428,12 +424,12 @@ SilicaFlickable {
 
                 InformationTextItem {
                     headerText: qsTr("Date of birth")
-                    property var birthdate: chatInformationPage.isPrivateOrSecretChat && !!userFullInformation.birthdate ?
-                                                new Date(
-                                                    userFullInformation.birthdate.year,
-                                                    userFullInformation.birthdate.month-1, // 0-11 months index in js, 1-12 in tdlib
-                                                    userFullInformation.birthdate.day
-                                                    ) : null
+                    property var birthdate: {
+                        if (!chatInformationPage.isPrivateOrSecretChat || !userFullInformation.birthdate)
+                            return null
+                        var birthdate = userFullInformation.birthdate
+                        return new Date(birthdate.year, birthdate.month-1, birthdate.day)
+                    }
                     text: birthdate ? Format.formatDate(birthdate, userFullInformation.birthdate.year ? Formatter.DateMedium : Formatter.DateMediumWithoutYear) : ''
                     // TODO: edit
                 }
