@@ -457,7 +457,7 @@ SilicaFlickable {
                             username = additionalUsernamesLabel.linkAt(cords.x, cords.y) || chatInformationPage.username
                         }
                         var collectible = chatInformationPage.usernames.collectible_usernames
-                        var isCollectible = collectible && collectible.indexOf(username) > 0
+                        var isCollectible = collectible && collectible.indexOf(username) >= 0
                         if (menu || isCollectible)
                             usernameListItem.openMenu({collectible: isCollectible, item: username})
                         else
