@@ -4,6 +4,7 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import Yaqt 1.0
 import '..'
 import '../tdlib'
 import '../../js/twemoji.js' as Emoji
@@ -404,21 +405,122 @@ SilicaFlickable {
                     isLinkedLabel: true
                 }
 
-                BackgroundItem {
-                    height: contentHeight
-                    contentHeight: usernameItem.height
+                ListItem {
+                    id: usernameListItem
+                    x: -Theme.horizontalPageMargin
+                    width: parent.width - 2*x
+                    contentHeight: usernameItem.height + additionalUsernamesLabel.height + additionalUsernamesLabel.anchors.topMargin
                     visible: !!usernameItem.text
-                    _showPress: false
+                    contentItem.color: 'transparent'
 
-                    InformationTextItem {
+                    InformationEditArea {
                         id: usernameItem
-                        highlight: true
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2*x
                         headerText: qsTr("Username", "header")
-                        text: chatInformationPage.username
+                        canEdit: isSavedMessages || (isSupergroup && isGroupCreator)
+                        hideEditButton: true
+                        textItem.highlight: true
+                        text: '@'+chatInformationPage.username
+                        // Don't allow adding a username here (instead, for self - in profile settings, for groups/channels - in settings tab (TODO on this))
+                        visible: !!chatInformationPage.username
+
+                        function copyUsername(username) {
+                            Clipboard.text = '@'+username
+                            appNotification.show(qsTr("Username has been copied to the clipboard"))
+                        }
+
+                        function clickUsername(username, menu) {
+                            if (!username) {
+                                var cords = usernameItem.mapFromItem(usernameListItem, usernameListItem.mouseX, usernameListItem.mouseY)
+                                username = additionalUsernamesLabel.linkAt(cords.x, cords.y) || chatInformationPage.username
+                            }
+                            var collectible = chatInformationPage.usernames.collectible_usernames
+                            var isCollectible = collectible && collectible.indexOf(username) > 0
+                            if (menu || isCollectible)
+                                usernameListItem.openMenu({collectible: isCollectible, username: username})
+                            else
+                                copyUsername(username)
+                        }
                     }
-                    onClicked: {
-                        Clipboard.text = usernameItem.text
-                        appNotification.show(qsTr("Username has been copied to the clipboard"))
+                    Label {
+                        id: additionalUsernamesLabel
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2*x
+                        anchors {
+                            top: usernameItem.bottom
+                            topMargin: Theme.paddingSmall
+                        }
+                        wrapMode: Text.Wrap
+                        text: {
+                            var usernames = chatInformationPage.usernames.active_usernames
+                            if (!usernames || usernames.length < 2) return ''
+                            usernames = usernames.slice(1) // Skip first (primary) username
+                            return qsTr("also %1", "Additional usernames of a user or a channel")
+                                .arg(usernames.map(function (username) { return '<a href="'+username+'">@'+username+'</a>' }).join(', '))
+
+                        }
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: palette.secondaryColor
+                        linkColor: palette.secondaryHighlightColor
+                        onLinkActivated: usernameItem.clickUsername(link)
+                    }
+
+                    openMenuOnPressAndHold: false
+                    onClicked: usernameItem.clickUsername()
+                    onPressAndHold: usernameItem.clickUsername(null, true)
+
+                    menu: Component {
+                        ContextMenu {
+                            property bool collectible
+                            property string username
+
+                            onUsernameChanged: {
+                                collectibleInfoLabel.infoText = ''
+                                learnMoreMenuItem.url = ''
+                                if (collectible) tdLibWrapper.getCollectibleItemInfo(username)
+                            }
+                            Connections {
+                                target: tdLibWrapper
+                                onCollectibleItemInfoReceived:
+                                    if (!isPhone && item == username) {
+                                        console.log(JSON.stringify(info))
+                                        collectibleInfoLabel.infoText = qsTr("%1 is a collectible username which was bought on %2 on %3 for %4",
+                                            "%1 is the username, %2 is the platform name (e.g. Fragment), %3 is the date the username was bought on, %4 is the paid cryptocurrency amount. Example: @snow is a collectible username which was bought on Fragment on Apr 23, 2024 for 100 Grams")
+                                            .arg('@'+username)
+                                            .arg('<font color="%1">Fragment</a>'.arg(palette.highlightColor))
+                                            .arg(Functions.getDateTimeTimepoint(info.purchase_date))
+                                            .arg(Currencies.formatCryptoAlsoRegularAmount(info))
+                                        learnMoreMenuItem.url = info.url
+                                    }
+                            }
+
+                            MenuLabel {
+                                id: collectibleInfoLabel
+                                visible: collectible
+                                property string infoText
+                                text: infoText || qsTr("Loading…")
+                            }
+                            MenuItem {
+                                text: qsTr("Copy username")
+                                onClicked: usernameItem.copyUsername()
+                            }
+                            MenuItem {
+                                text: qsTr("Copy link")
+                                onClicked: {
+                                    Clipboard.text = tdData.options.t_me_url + username
+                                    appNotification.show(qsTr("Link copied to clipboard"))
+                                }
+                            }
+                            MenuItem {
+                                id: learnMoreMenuItem
+                                text: qsTr("Learn more")
+                                property string url
+                                visible: collectible
+                                enabled: !!url
+                                onClicked: tdLibWrapper.getLinkWebBrowserType(url, true)
+                            }
+                        }
                     }
                 }
 

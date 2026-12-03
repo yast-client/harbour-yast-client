@@ -101,6 +101,7 @@ set_target_properties(TDLib PROPERTIES
 
 add_subdirectory(libs/opal/sfpm)
 add_subdirectory(yaqtlib)
+set(YAQT_QML_INSTALL_DIR "share/${CMAKE_PROJECT_NAME}/qml/modules/" CACHE PATH "" FORCE)
 
 set(CMAKE_THREAD_PREFER_PTHREAD ON)
 
@@ -286,6 +287,9 @@ add_custom_target(distfiles
         rpm/${CMAKE_PROJECT_NAME}.spec
         ${TsFiles}
         ${DistFiles})
+
+# Make Qt Creator index Opal modules
+set(QML_IMPORT_PATH "${QML_IMPORT_PATH};${CMAKE_SOURCE_DIR}/qml/modules" CACHE STRING "" FORCE)
 
 # Tell Qt Creator where the application executable(s) would be located on the
 # device.
