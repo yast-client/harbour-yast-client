@@ -5,7 +5,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import QtQml.Models 2.3
 import io.yaqtlib 1.0
-import '../js/debug.js' as Debug
+import Yaqt 1.0
 
 Dialog {
     id: dialog

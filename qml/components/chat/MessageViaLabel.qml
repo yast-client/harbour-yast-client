@@ -4,7 +4,7 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import '../tdlib'
+import Yaqt 1.0
 import '../../js/twemoji.js' as Emoji
 
 

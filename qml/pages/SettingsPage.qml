@@ -4,12 +4,9 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import Sailfish.Pickers 1.0
 import io.yaqtlib 1.0
 import "../components"
 import "../components/settingsPage"
-import "../js/functions.js" as Functions
-import "../js/debug.js" as Debug
 
 Page {
     id: settingsPage

@@ -5,10 +5,10 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import io.yaqtlib 1.0
-import '..'
+import Yaqt 1.0
 import Opal.FancyMenus 1.0
+import '..'
 import '../../js/functions.js' as Functions
-import '../../js/debug.js' as Debug
 
 Loader {
     id: contextMenuLoader

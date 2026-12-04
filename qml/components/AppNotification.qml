@@ -3,7 +3,7 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import "../js/debug.js" as Debug
+import Yaqt 1.0
 import "../js/twemoji.js" as Emoji
 
 // This and not Silica notices are used for 1. text wrapping and 2. buttons

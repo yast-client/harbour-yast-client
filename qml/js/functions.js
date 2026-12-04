@@ -3,10 +3,10 @@
 //@ SPDX-License-Identifier: GPL-3.0-or-later
 
 .pragma library
-.import "debug.js" as Debug
 .import "twemoji.js" as Emoji
 .import Sailfish.Silica 1.0 as Silica
 .import io.yaqtlib 1.0 as Yaqt
+.import Yaqt 1.0 as QmlYaqt
 
 var tdLibWrapper, tdData, appNotification, utilities
 function setGlobals(globals) {
@@ -169,7 +169,7 @@ function getMessagesArrayText(messages) {
 
 function handleErrorMessage(code, message, extra) {
     // if code is 406, next updateServiceNotification will replace this message; in case it will not be received this message will not be replaced and will be shown
-    Debug.log("TDLib Error:", code, message, JSON.stringify(extra))
+    QmlYaqt.Debug.log("TDLib Error:", code, message, JSON.stringify(extra))
     if (code === 404 ||
             (code === 400 &&
              (message === "USERNAME_INVALID" || message === "USERNAME_NOT_OCCUPIED" || (extra === "getInstalledStickerSets" && message === "File not found")))) {

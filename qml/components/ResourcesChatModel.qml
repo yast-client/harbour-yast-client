@@ -3,7 +3,7 @@
 
 import QtQuick 2.0
 import io.yaqtlib 1.0
-import '../js/debug.js' as Debug
+import Yaqt 1.0
 
 MediaMessagesModel {
     // Additional resources are fetched from a special chat

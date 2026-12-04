@@ -3,7 +3,8 @@
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import 'tdlib'
+import io.yaqtlib 1.0
+import Yaqt 1.0
 
 Item {
     implicitWidth: count ? height + paddingDifference * (count - 1) : 0

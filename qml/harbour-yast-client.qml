@@ -7,11 +7,10 @@ import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
 import QtMultimedia 5.6
 import QtFeedback 5.0
-import "pages"
+import io.yaqtlib 1.0
+import Yaqt 1.0
 import "components"
 import "./js/functions.js" as Functions
-import "./js/debug.js" as Debug
-import io.yaqtlib 1.0
 
 ApplicationWindow {
     id: appWindow

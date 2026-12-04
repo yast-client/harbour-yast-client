@@ -3,12 +3,11 @@
 
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-
-import "../"
+import Yaqt 1.0
+import ".."
 import "../../pages"
 import "../../js/twemoji.js" as Emoji
 import "../../js/functions.js" as Functions
-import "../../js/debug.js" as Debug
 
 ChatInformationTabItemBase {
     id: tabBase

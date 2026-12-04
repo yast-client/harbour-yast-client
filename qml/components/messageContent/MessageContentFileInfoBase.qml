@@ -11,7 +11,6 @@ import "../"
 import '../tdlib'
 import "../../js/functions.js" as Functions
 import "../../js/twemoji.js" as Emoji
-import "../../js/debug.js" as Debug
 
 MessageContentBase {
     id: contentItem

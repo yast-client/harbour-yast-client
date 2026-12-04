@@ -5,10 +5,10 @@ import QtQuick 2.0
 import QtQml 2.2
 import Sailfish.Silica 1.0
 import io.yaqtlib 1.0
+import Yaqt 1.0
 import App.Logic 1.0
 import '..'
 import '../tdlib'
-import '../../js/debug.js' as Debug
 
 // TODO: if needed later, respect appSettings.showStickersAsEmojis
 // also, if the current user sends a dice in the current chat from another device, it is considered completed, which is wrong

@@ -3,8 +3,8 @@
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Yaqt 1.0
 import '..'
-import '../tdlib'
 
 AnimatedLoader {
     property var chatId

@@ -6,9 +6,8 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 import QtGraphicalEffects 1.0
 import io.yaqtlib 1.0
+import Yaqt 1.0
 import ".."
-
-import "../../js/debug.js" as Debug
 import "../../js/twemoji.js" as Emoji
 import "../../js/functions.js" as Functions
 

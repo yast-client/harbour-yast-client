@@ -9,7 +9,6 @@ import '..'
 import '../tdlib'
 import '../../js/twemoji.js' as Emoji
 import '../../js/functions.js' as Functions
-import '../../js/debug.js' as Debug
 
 
 SilicaFlickable {
