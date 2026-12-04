@@ -11,12 +11,10 @@ GridItem {
 
     property alias primaryText: primaryText //usually chat name
 
-    property alias unreadCount: pictureItem.unreadCount
-    property alias unreadMentionCount: pictureItem.unreadMentionCount
-    property alias unreadReactionCount: pictureItem.unreadReactionCount
-    property alias unreadPollVoteCount: pictureItem.unreadPollVoteCount
+    // TODO: show unread messages counter here
+
     property alias isSecret: pictureItem.isSecret
-    property alias isMarkedAsUnread: pictureItem.isMarkedAsUnread
+    property bool isMarkedAsUnread
     property alias isPinned: pictureItem.isPinned
 
     property alias verificationStatus: chatBadges.verificationStatus
@@ -39,7 +37,6 @@ GridItem {
 
             pictureThumbnail.replacementStringHint: primaryText.text
             highlighted: chatItem.highlighted
-            muted: chatBadges.muted
         }
 
         Row {

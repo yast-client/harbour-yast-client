@@ -5,7 +5,8 @@
 import QtQuick 2.6
 import QtGraphicalEffects 1.0
 import Sailfish.Silica 1.0
-import 'tdlib'
+import "tdlib"
+import "../js/functions.js" as Functions
 
 ListItem {
     id: chatItem
@@ -20,16 +21,18 @@ ListItem {
     property alias tertiaryText: tertiaryText //usually last message date
     property bool showSeparator: !compact
 
-    property alias unreadCount: pictureItem.unreadCount
-    property alias unreadMentionCount: pictureItem.unreadMentionCount
-    property alias unreadReactionCount: pictureItem.unreadReactionCount
-    property alias unreadPollVoteCount: pictureItem.unreadPollVoteCount
+    property int unreadCount
+    property int unreadMentionCount
+    property int unreadReactionCount
+    property int unreadPollVoteCount
+    property bool isMarkedAsUnread
+    property bool muted
+
     property alias isSecret: pictureItem.isSecret
-    property alias isMarkedAsUnread: pictureItem.isMarkedAsUnread
     property alias isPinned: pictureItem.isPinned
+    property alias isOnline: pictureItem.isOnline
 
     property alias verificationStatus: chatBadges.verificationStatus
-    property alias muted: chatBadges.muted
     property alias ad: chatBadges.ad
 
     property alias pictureThumbnailItem: pictureItem
@@ -42,6 +45,9 @@ ListItem {
     property real leftMargin: Theme.horizontalPageMargin
     property real rightMargin: Theme.horizontalPageMargin
     property real contentLeftMargin: Theme.paddingSmall
+    // FIXME: this looks bad with non-compact UI
+    property real unreadBackgroundSize: Theme.fontSizeLarge //compact ? Theme.fontSizeLarge : Theme.iconSizeSmallPlus
+    property real unreadTextIconSize: Theme.iconSizeExtraSmall //compact ? Theme.iconSizeExtraSmall : Theme.fontSizeMedium
 
     contentHeight: compact ? Theme.itemSizeLarge + Theme.paddingMedium : Theme.itemSizeExtraLarge
     contentWidth: parent.width
@@ -59,7 +65,6 @@ ListItem {
 
         pictureThumbnail.replacementStringHint: primaryText.text
         highlighted: chatItem.highlighted
-        muted: chatBadges.muted
     }
 
     Column {
@@ -98,6 +103,7 @@ ListItem {
                 ChatBadges {
                     id: chatBadges
                     anchors.verticalCenter: parent.verticalCenter
+                    muted: chatItem.muted
                 }
             }
 
@@ -133,72 +139,140 @@ ListItem {
             width: parent.width
             spacing: Theme.paddingSmall
 
-            Label {
-                id: prologSecondaryText
-                font.pixelSize: Theme.fontSizeExtraSmall
-                width: Math.min(implicitWidth, parent.parent.width)
-                visible: !!text
+            Column {
                 anchors.verticalCenter: parent.verticalCenter
-                color: palette.highlightColor
-                textFormat: Text.StyledText
-                truncationMode: TruncationMode.Fade
-                maximumLineCount: 1
+                width: parent.width - (unreadCountsRow.visible ? unreadCountsRow.width + parent.spacing : 0)
+
+                Row {
+                    width: parent.width
+                    spacing: Theme.paddingSmall
+
+                    Label {
+                        id: prologSecondaryText
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        width: Math.min(implicitWidth, parent.parent.width)
+                        visible: !!text
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: palette.highlightColor
+                        textFormat: Text.StyledText
+                        truncationMode: TruncationMode.Fade
+                        maximumLineCount: 1
+                    }
+                    Loader {
+                        id: minithumbnailLoader
+                        active: !!minithumbnail
+                        visible: active
+                        width: active ? Theme.fontSizeExtraSmall : 0
+                        height: width
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        sourceComponent: Component {
+                            OpacityMask {
+                                anchors.fill: parent
+                                source: minithumbnailItem.image
+                                maskSource: minithumbnailMask
+
+                                TDLibMinithumbnail {
+                                    id: minithumbnailItem
+                                    minithumbnail: chatItem.minithumbnail
+                                    visible: false
+                                }
+
+                                Rectangle {
+                                    id: minithumbnailMask
+                                    color: palette.primaryColor
+                                    width: parent.width - Theme.paddingSmall
+                                    height: parent.height - Theme.paddingSmall
+                                    radius: minithumbnailRadius
+                                    visible: false
+                                }
+                            }
+                        }
+                    }
+                    ChatActionIcon {
+                        id: chatActionIcon
+                    }
+                    Label {
+                        id: secondaryText
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        width: parent.width - (prologSecondaryText.width + minithumbnailLoader.width + chatActionIcon.width
+                                               + (prologSecondaryText.visible + minithumbnailLoader.visible + chatActionIcon.visible) * parent.spacing)
+                        truncationMode: TruncationMode.Fade
+                        maximumLineCount: 1
+                        textFormat: Text.StyledText
+                        linkColor: highlighted ? palette.primaryColor : palette.highlightColor
+                        visible: prologSecondaryText.width < (parent.width - Theme.paddingLarge)
+                    }
+                }
+
+                Label {
+                    id: tertiaryText
+                    visible: !!text
+                    width: parent.width
+                    font.pixelSize: Theme.fontSizeTiny
+                    color: palette.secondaryColor
+                    linkColor: palette.highlightColor
+                    truncationMode: TruncationMode.Fade
+                }
             }
-            Loader {
-                id: minithumbnailLoader
-                active: !!minithumbnail
-                visible: active
-                width: active ? Theme.fontSizeExtraSmall : 0
-                height: width
+
+            Row {
+                id: unreadCountsRow
                 anchors.verticalCenter: parent.verticalCenter
+                visible: !!(unreadCount || unreadMentionCount || unreadReactionCount || unreadPollVoteCount)
+                spacing: Theme.paddingSmall
 
-                sourceComponent: Component {
-                    OpacityMask {
-                        anchors.fill: parent
-                        source: minithumbnailItem.image
-                        maskSource: minithumbnailMask
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: unreadBackgroundSize
+                    height: unreadBackgroundSize
+                    visible: !!(unreadMentionCount || unreadReactionCount || unreadPollVoteCount)
+                    radius: parent.width / 2
+                    color: muted ? ((Theme.colorScheme === Theme.DarkOnLight) ? "lightgray" : "dimgray") : Theme.highlightBackgroundColor
 
-                        TDLibMinithumbnail {
-                            id: minithumbnailItem
-                            minithumbnail: chatItem.minithumbnail
-                            visible: false
+                    Icon {
+                        anchors.centerIn: parent
+                        height: unreadTextIconSize
+                        width: unreadTextIconSize
+                        source: 'image://theme/icon-s-' + (unreadPollVoteCount > 0 ? 'maybe' : 'favorite')
+                        visible: !!(unreadPollVoteCount || unreadReactionCount) && !unreadMentionCount
+                    }
+
+                    Text {
+                        font {
+                            pixelSize: unreadTextIconSize
+                            bold: true
                         }
+                        color: Theme.primaryColor
+                        anchors.centerIn: parent
+                        visible: unreadMentionCount > 0
+                        opacity: muted ? Theme.opacityHigh : 1.0
+                        text: '@'
+                    }
+                }
 
-                        Rectangle {
-                            id: minithumbnailMask
-                            color: palette.primaryColor
-                            width: parent.width - Theme.paddingSmall
-                            height: parent.height - Theme.paddingSmall
-                            radius: minithumbnailRadius
-                            visible: false
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: unreadBackgroundSize
+                    height: unreadBackgroundSize
+                    visible: unreadCount > 0 || isMarkedAsUnread
+                    radius: parent.width / 2
+                    color: muted ? (Theme.colorScheme === Theme.DarkOnLight ? "lightgray" : "dimgray") : Theme.highlightBackgroundColor
+
+                    Text {
+                        anchors.centerIn: parent
+                        font {
+                            pixelSize: unreadTextIconSize
+                            bold: true
                         }
+                        color: Theme.primaryColor
+                        visible: unreadCount > 0
+                        opacity: muted ? Theme.opacityHigh : 1.0
+                        text: Functions.formatUnreadCount(unreadCount)
                     }
                 }
             }
-            ChatActionIcon {
-                id: chatActionIcon
-            }
-            Label {
-                id: secondaryText
-                font.pixelSize: Theme.fontSizeExtraSmall
-                width: parent.width - (prologSecondaryText.width + minithumbnailLoader.width + chatActionIcon.width
-                                       + (prologSecondaryText.visible + minithumbnailLoader.visible + chatActionIcon.visible) * parent.spacing)
-                truncationMode: TruncationMode.Fade
-                maximumLineCount: 1
-                textFormat: Text.StyledText
-                linkColor: highlighted ? palette.primaryColor : palette.highlightColor
-                visible: prologSecondaryText.width < ( parent.width - Theme.paddingLarge )
-            }
-        }
-
-        Label {
-            id: tertiaryText
-            visible: !!text
-            width: parent.width
-            font.pixelSize: Theme.fontSizeTiny
-            color: palette.secondaryColor
-            linkColor: palette.highlightColor
-            truncationMode: TruncationMode.Fade
         }
     }
 

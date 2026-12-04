@@ -6,126 +6,87 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import "../js/functions.js" as Functions
 
-ShaderEffectSource {
+Item {
     id: pictureItem
     height: Theme.itemSizeLarge
     width: height
 
     property real iconSize: Theme.iconSizeExtraSmall
     property real backgroundSize: Theme.fontSizeLarge
-    property alias unreadFontSize: chatUnreadMessagesCount.font.pixelSize
 
     property bool highlighted
-    property int unreadCount
-    property int unreadMentionCount
-    property int unreadReactionCount
-    property int unreadPollVoteCount
     property bool isSecret
-    property bool isMarkedAsUnread
     property bool isPinned
-    property bool muted
+    property bool isOnline
 
     property alias pictureThumbnail: pictureThumbnail
 
-    sourceItem: Item {
-        width: pictureItem.width
-        height: pictureItem.width
+    ProfileThumbnail {
+        id: pictureThumbnail
+        width: parent.width
+        height: parent.width
+    }
 
-        ProfileThumbnail {
-            id: pictureThumbnail
-            width: parent.width
-            height: parent.width
-        }
-
-        Rectangle {
-            id: chatPinnedBackground
-            color: Theme.rgba(Theme.overlayBackgroundColor, Theme.opacityFaint)
-            width: backgroundSize
-            height: backgroundSize
-            anchors.top: parent.top
-            radius: parent.width / 2
-            visible: pictureItem.isPinned
-        }
+    Rectangle {
+        color: Theme.rgba(Theme.overlayBackgroundColor, Theme.opacityFaint)
+        width: backgroundSize
+        height: backgroundSize
+        anchors.top: parent.top
+        radius: parent.width / 2
+        visible: pictureItem.isPinned
 
         Icon {
-            source: "../../images/icon-s-pin.svg"
+            anchors.centerIn: parent
             height: iconSize
             width: iconSize
-            highlighted: pictureItem.highlighted
             sourceSize: Qt.size(width, height)
-            anchors.centerIn: chatPinnedBackground
-            visible: pictureItem.isPinned
+            source: "../../images/icon-s-pin.svg"
+            highlighted: pictureItem.highlighted
         }
+    }
 
-        Rectangle {
-            id: chatSecretBackground
-            color: Theme.rgba(Theme.overlayBackgroundColor, Theme.opacityFaint)
-            width: backgroundSize
-            height: backgroundSize
-            anchors.bottom: parent.bottom
-            radius: parent.width / 2
-            visible: pictureItem.isSecret
-        }
+    Rectangle {
+        color: Theme.rgba(Theme.overlayBackgroundColor, Theme.opacityFaint)
+        width: backgroundSize
+        height: backgroundSize
+        anchors.bottom: parent.bottom
+        radius: parent.width / 2
+        visible: pictureItem.isSecret
 
         Icon {
-            source: "image://theme/icon-s-secure"
+            anchors.centerIn: parent
             height: iconSize
             width: iconSize
+            source: "image://theme/icon-s-secure"
             highlighted: pictureItem.highlighted
-            anchors.centerIn: chatSecretBackground
-            visible: pictureItem.isSecret
         }
+    }
 
-        Rectangle {
-            id: chatUnreadMessagesCountBackground
-            color: muted ? ((Theme.colorScheme === Theme.DarkOnLight) ? "lightgray" : "dimgray") : Theme.highlightBackgroundColor
-            width: backgroundSize
-            height: backgroundSize
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            radius: parent.width / 2
-            visible: pictureItem.unreadCount > 0 || pictureItem.isMarkedAsUnread
+    Item {
+        id: onlineItemContainer
+        anchors {
+            bottom: parent.bottom
+            right: parent.right
         }
+        width: backgroundSize
+        height: backgroundSize
 
-        Text {
-            id: chatUnreadMessagesCount
-            font.pixelSize: Theme.fontSizeExtraSmall
-            font.bold: true
-            color: Theme.primaryColor
-            anchors.centerIn: chatUnreadMessagesCountBackground
-            visible: pictureItem.unreadCount > 0
-            opacity: muted ? Theme.opacityHigh : 1.0
-            text: Functions.formatUnreadCount(pictureItem.unreadCount)
-        }
-
-        Rectangle {
-            color: muted ? ((Theme.colorScheme === Theme.DarkOnLight) ? "lightgray" : "dimgray") : Theme.highlightBackgroundColor
-            width: backgroundSize
-            height: backgroundSize
-            anchors.right: parent.right
-            anchors.top: parent.top
-            radius: parent.width / 2
-            visible: pictureItem.unreadMentionCount > 0 || pictureItem.unreadReactionCount > 0 || pictureItem.unreadPollVoteCount > 0
-
-            Icon {
-                source: 'image://theme/icon-s-' + (pictureItem.unreadPollVoteCount > 0 ? 'maybe' : 'favorite')
-                height: iconSize
-                width: iconSize
-                highlighted: pictureItem.highlighted
-                anchors.centerIn: parent
-                visible: (pictureItem.unreadPollVoteCount > 0 || pictureItem.unreadReactionCount > 0) && !pictureItem.unreadMentionCount
+        GlassItem {
+            anchors.centerIn: parent
+            opacity: isOnline ? 1 : 0
+            color: dimmed ? palette.primaryColor : Theme.lightPrimaryColor
+            backgroundColor: isOnline ? palette.backgroundGlowColor : 'transparent'
+            dimmed: !isOnline
+            // * (chatUnreadMessagesCountBackground.visible ? 1.25 : 1)
+            falloffRadius: isOnline ? defaultFalloffRadius : (palette.colorScheme === Theme.LightOnDark ? 0.075 : 0.1)
+            Behavior on falloffRadius {
+                NumberAnimation { duration: 50; easing.type: Easing.InOutQuad }
             }
-
-            Text {
-                font {
-                    pixelSize: iconSize
-                    bold: true
-                }
-                color: Theme.primaryColor
-                anchors.centerIn: parent
-                visible: pictureItem.unreadMentionCount > 0
-                opacity: muted ? Theme.opacityHigh : 1.0
-                text: "@"
+            Behavior on brightness {
+                NumberAnimation { duration: 50; easing.type: Easing.InOutQuad }
+            }
+            Behavior on opacity {
+                NumberAnimation { duration: 50; easing.type: Easing.InOutQuad }
             }
         }
     }

@@ -36,6 +36,7 @@ MessageableListItem {
     hideDraft: chat_actions_text
     hideAuthor: chat_actions_text || is_channel || chat_type == TDLibAPI.ChatTypePrivate || chat_type == TDLibAPI.ChatTypeSecret
     showSendingState: !is_channel && !isSavedMessages
+    isOnline: is_online
 
     // TODO: show unread topic count here
     //unreadCount: view_as_topics ? someObject.getUnreadTopicsCount_or_a_role_or_whatever : unread_count
