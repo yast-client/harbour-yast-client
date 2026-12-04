@@ -160,6 +160,7 @@ Page {
                 id: customRequestArea
                 width: parent.width
                 label: "JSON-encoded request"
+                text: '{"@type": "testCallString", "x": "string"}'
                 inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                 EnterKey.iconSource: "image://theme/icon-m-enter-accept"
                 EnterKey.enabled: text.length > 0
@@ -187,6 +188,16 @@ Page {
             }
 
 
+            function processInputJson(text, callback) {
+                try {
+                    var encodedRequest = JSON.parse(text)
+                } catch(e) {
+                    appNotification.show("Invalid JSON: " + e)
+                    return
+                }
+                callback(encodedRequest)
+            }
+
             SectionHeader { text: "Custom request (no response)" }
 
             Label {
@@ -198,13 +209,14 @@ Page {
             }
 
             function executeCustomNoResponse() {
-                tdLibWrapper.sendRequest(JSON.parse(customRequestNoResponseArea.text))
+                column.processInputJson(customRequestNoResponseArea.text, tdLibWrapper.sendRequest)
             }
 
             TextArea {
                 id: customRequestNoResponseArea
                 width: parent.width
                 label: "JSON-encoded request"
+                text: '{"@type": "testReturnError"}'
                 inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                 EnterKey.iconSource: "image://theme/icon-m-enter-accept"
                 EnterKey.enabled: text.length > 0
@@ -216,6 +228,29 @@ Page {
                 onClicked: column.executeCustomNoResponse()
             }
 
+
+            SectionHeader { text: "Process a custom update" }
+            function processCustomUpdate() {
+                column.processInputJson(customUpdateArea.text, tdLibWrapper.processCustomUpdate)
+            }
+            TextArea {
+                id: customUpdateArea
+                width: parent.width
+                label: "JSON-encoded update object"
+                text: '{"@type": "updateX", "param": "value"}'
+                inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                EnterKey.iconSource: "image://theme/icon-m-enter-accept"
+                EnterKey.enabled: text.length > 0
+                EnterKey.onClicked: column.processCustomUpdate()
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "Process"
+                onClicked: column.processCustomUpdate()
+            }
+
+
+            SectionHeader { text: "Execute JS" }
             function executeCustomJs() {
                 try {
                     eval(jsArea.text)
@@ -223,8 +258,6 @@ Page {
                     showResult("An error occured: " + e)
                 }
             }
-
-            SectionHeader { text: "Execute JS" }
             TextArea {
                 id: jsArea
                 width: parent.width
