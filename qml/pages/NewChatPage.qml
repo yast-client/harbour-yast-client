@@ -153,6 +153,7 @@ Page {
 
                     primaryText.text: Emoji.emojify(title, primaryText.font.pixelSize, "../js/emoji/")
                     prologSecondaryText.text: Functions.getChatPartnerStatusText(user_status, user_last_online, is_support, display.id)
+                    isOnline: user_status == 'userStatusOnline' && display.id != tdData.options.telegram_service_notifications_chat_id
 
                     property var remorse
                     hidden: remorse && remorse.active
