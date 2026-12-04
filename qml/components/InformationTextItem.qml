@@ -13,9 +13,10 @@ Column {
     property alias headerText: headerItem.text
     property string text
     property bool isLinkedLabel // for phone number (although without emojis)
-    property bool highlight
+    property bool highlight: true
 
-    width: parent.width
+    x: Theme.horizontalPageMargin
+    width: parent.width - 2*x
     visible: !!text
 
     SectionHeader {

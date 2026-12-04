@@ -232,7 +232,7 @@ Column {
                     })
                     picker.selectedContentPropertiesChanged.connect(function(){
                         attachmentOptionsFlickable.show = false
-                        Debug.log("Selected document: ", picker.selectedContentProperties.filePath )
+                        Debug.log("Selected image: ", picker.selectedContentProperties.filePath )
                         attachmentPreviewRow.fileProperties = picker.selectedContentProperties
                         attachmentPreviewRow.isPicture = true
                     })
