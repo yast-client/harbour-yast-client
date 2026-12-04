@@ -341,7 +341,7 @@ SilicaFlickable {
                         margins: -Theme.paddingLarge
                     }
                     onClicked: {
-                        Clipboard.text = copyIdText.text
+                        Clipboard.text = chatId
                         appNotification.show(qsTr("ID has been copied to the clipboard."));
                     }
                 }
@@ -443,24 +443,29 @@ SilicaFlickable {
                 copiedText: qsTr("Username has been copied to the clipboard")
                 visible: !!chatInformationPage.username
 
+                property string menuUsername
+
                 InformationEditArea {
                     id: usernameItem
                     headerText: qsTr("Username", "header")
                     canEdit: isSavedMessages || (isSupergroup && isGroupCreator)
                     hideEditButton: true
                     text: '@'+chatInformationPage.username
+                    textItem.highlight: usernameListItem.menuOpen
+                                        ? usernameListItem.menuUsername === chatInformationPage.username
+                                        : !additionalUsernamesLabel.hoveredUsername
                     // Don't allow adding a username here (instead, for self - in profile settings, for groups/channels - in settings tab (TODO on this))
 
                     function clickUsername(username, menu) {
-                        if (!username) {
-                            var cords = usernameItem.mapFromItem(usernameListItem, usernameListItem.mouseX, usernameListItem.mouseY)
-                            username = additionalUsernamesLabel.linkAt(cords.x, cords.y) || chatInformationPage.username
-                        }
+                        if (!username)
+                            username = additionalUsernamesLabel.hoveredUsername || chatInformationPage.username
+
                         var collectible = chatInformationPage.usernames.collectible_usernames
                         var isCollectible = collectible && collectible.indexOf(username) >= 0
-                        if (menu || isCollectible)
+                        if (menu || isCollectible) {
+                            usernameListItem.menuUsername = username
                             usernameListItem.openMenu({collectible: isCollectible, item: username})
-                        else
+                        } else
                             usernameListItem.copy('@'+username)
                     }
                 }
@@ -481,10 +486,18 @@ SilicaFlickable {
                             .arg(usernames.map(function (username) { return '<a href="'+username+'">@'+username+'</a>' }).join(', '))
 
                     }
+                    visible: !!text
                     font.pixelSize: Theme.fontSizeSmall
-                    color: palette.secondaryColor
-                    linkColor: palette.secondaryHighlightColor
-                    onLinkActivated: usernameItem.clickUsername(link)
+                    color: highlighted ? palette.secondaryHighlightColor : palette.secondaryColor
+                    linkColor: highlighted ? palette.secondaryColor : palette.secondaryHighlightColor
+                    highlighted: usernameListItem.highlighted && !usernameItem.textItem.highlight
+                    enabled: false // Handling username clicks using onLinkActivated here breaks press and hold (menu)
+
+                    // FIXME: why isn't hoveredLink working here?
+                    property string hoveredUsername: {
+                        var cords = mapFromItem(usernameListItem, usernameListItem.mouseX, usernameListItem.mouseY)
+                        return linkAt(cords.x, cords.y)
+                    }
                 }
 
                 openMenuOnPressAndHold: false
