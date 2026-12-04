@@ -28,6 +28,7 @@ AccordionItem {
             ResponsiveGrid {
                 // Misc settings
                 TextSwitch {
+                    visible: false
                     width: parent.columnWidth
                     checked: appSettings.compactChatList
                     text: qsTr("Compact chat list")

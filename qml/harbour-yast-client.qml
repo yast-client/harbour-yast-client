@@ -131,6 +131,8 @@ ApplicationWindow {
 
             property bool dnbCallRingtone: true
             property bool inAppChatMessagesNgf: true
+
+            Component.onCompleted: if (!compactChatList) compactChatList = true
         }
     }
 
