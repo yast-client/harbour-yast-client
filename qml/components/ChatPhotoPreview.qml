@@ -77,7 +77,7 @@ Item {
             color: dimmed ? palette.primaryColor : Theme.lightPrimaryColor
             backgroundColor: isOnline ? palette.backgroundGlowColor : 'transparent'
             dimmed: !isOnline
-            // * (chatUnreadMessagesCountBackground.visible ? 1.25 : 1)
+            radius: 0.25 // deafult: 0.15
             falloffRadius: isOnline ? defaultFalloffRadius : (palette.colorScheme === Theme.LightOnDark ? 0.075 : 0.1)
             Behavior on falloffRadius {
                 NumberAnimation { duration: 50; easing.type: Easing.InOutQuad }
