@@ -67,7 +67,6 @@ Page {
 
     ChatManagerLoader {
         id: chatManagerLoader
-        parent: chatInformationPage
     }
 
     TDLibAccentColor {

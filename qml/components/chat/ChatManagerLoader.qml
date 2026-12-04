@@ -8,8 +8,7 @@ QtObject {
     id: root
 
     property var chatManager
-    property var chatId
-    property var parent
+    property var chatId: chatManager ? chatManager.chatId : null // if chatManager is set (from elsewhere) but not chatId
     property bool doInit: true
 
     signal ready
@@ -24,19 +23,17 @@ QtObject {
                 onInfoInitializedChanged: if (infoInitialized) root.infoInitialized()
             }
         }
-        onStatusChanged: {
+        onStatusChanged:
             if (status == Loader.Ready) {
                 root.chatManager = item
                 root.ready()
             }
-        }
     }
 
     function init() {
         if (typeof chatManager === 'undefined')
             loader.active = true
-        else
-            ready()
+        else ready()
     }
 
     Component.onCompleted: if (doInit) init()

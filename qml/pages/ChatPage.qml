@@ -60,7 +60,6 @@ Page {
 
     ChatManagerLoader {
         id: chatManagerLoader
-        parent: chatPage
         onReady: initializeChatManager()
         onInfoInitialized: initializeChatManager()
     }
