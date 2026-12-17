@@ -131,6 +131,13 @@ ApplicationWindow {
             property bool dnbCallRingtone: true
             property bool inAppChatMessagesNgf: true
         }
+
+        ConfigurationGroup {
+            id: experimentalSettings
+            path: 'experimental'
+
+            property bool disablePinnedMessages
+        }
     }
 
     Binding {

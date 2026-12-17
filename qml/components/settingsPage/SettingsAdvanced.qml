@@ -104,6 +104,27 @@ AccordionItem {
                     onClicked: yaqtSettings.saveCallLogs = !checked
                 }
             }
+
+            Column {
+                width: parent.columnWidth
+                SectionHeader { text: qsTr("Experimental") }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2*x
+                    text: qsTr("These settings may not work as expected, and can break the app. Any of them may disappear in a future update. Use at your own risk.", "Experimental settings")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    wrapMode: Text.Wrap
+                }
+
+                TextSwitch {
+                    text: "Disable pinned messages"
+                    checked: experimentalSettings.disablePinnedMessages
+                    automaticCheck: false
+                    onClicked: experimentalSettings.disablePinnedMessages = !checked
+                }
+            }
         }
     }
 }

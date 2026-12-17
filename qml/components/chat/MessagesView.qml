@@ -21,7 +21,7 @@ Column {
     property int messageSource: TDLibAPI.MessageSourceAuto
     property var draftMessage: chatInformation.draft_message
     property bool readable: true
-    property bool showPinnedMessage: readable
+    property bool showPinnedMessage: !experimentalSettings.disablePinnedMessages && readable
     property bool preloaded: !readable
     property bool canJumpToMessage: !readable
 
