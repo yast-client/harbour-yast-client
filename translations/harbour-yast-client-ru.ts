@@ -61,7 +61,7 @@
     </message>
     <message>
         <source>This application is a fork of Fernschreiber, and wouldn&apos;t be possible without it. Thanks to everyone who developed and contributed to it!</source>
-        <translation>Это приложение - форк Fernschreiber, и не было бы возможно без него. Спасибо всем, кто учавствовал в его разработке!</translation>
+        <translation>Это приложение - форк Fernschreiber, и не было бы возможно без него. Спасибо всем, кто участвовал в его разработке!</translation>
     </message>
     <message>
         <source>Telegram Database Library (TDLib)</source>
@@ -69,7 +69,7 @@
     </message>
     <message>
         <source>This project uses twemoji. Thanks for making it available under the conditions of the MIT License (coding) and CC-BY 4.0 (graphics)!</source>
-        <translation>Этот проект использует twemoji. Спасибо, что сделали её доступной на условиях лицензии MIT License (программирование) und CC-BY 4.0 (графика)!</translation>
+        <translation>Этот проект использует twemoji. Спасибо, что сделали её доступной на условиях лицензии MIT License (программирование) и CC-BY 4.0 (графика)!</translation>
     </message>
     <message>
         <source>Coding</source>
@@ -167,11 +167,11 @@
     </message>
     <message>
         <source>yaqtlib is a yet another Qt TDLib library. Extracted from YAST Client, it is designed for developing Telegram clients for Mer-based systems with ease.</source>
-        <translation type="unfinished"></translation>
+        <translation>yaqtlib - ещё одна библиотека TDLib для Qt, созданная для разработки клиентов Telegram для систем на базе Mer. Изначально была частью YAST Client</translation>
     </message>
     <message>
         <source>Library for drawing Lottie animations</source>
-        <translation type="unfinished"></translation>
+        <translation>Библиотека для отрисовки анимаций Lottie</translation>
     </message>
 </context>
 <context>
@@ -315,26 +315,26 @@
     <message>
         <source>MTPROTO</source>
         <comment>proxy</comment>
-        <translation type="unfinished">MTPROTO</translation>
+        <translation>MTPROTO</translation>
     </message>
     <message>
         <source>SOCKS5</source>
         <comment>proxy</comment>
-        <translation type="unfinished">SOCKS5</translation>
+        <translation>SOCKS5</translation>
     </message>
     <message>
         <source>HTTP</source>
         <comment>proxy</comment>
-        <translation type="unfinished">HTTP</translation>
+        <translation>HTTP</translation>
     </message>
     <message>
         <source>WEB</source>
         <comment>proxy</comment>
-        <translation type="unfinished"></translation>
+        <translation>WEB</translation>
     </message>
     <message>
         <source>Path</source>
-        <translation type="unfinished"></translation>
+        <translation>Путь</translation>
     </message>
 </context>
 <context>
@@ -644,49 +644,49 @@
     </message>
     <message>
         <source>%1 uses an unofficial Telegram client. Messages to this user may be less secure</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 использует неофициальный клиент Telegram. Это может снизить защищённость переписки с пользователем.</translation>
     </message>
     <message>
         <source>Bio</source>
         <comment>user bio header</comment>
-        <translation type="unfinished"></translation>
+        <translation>О себе</translation>
     </message>
     <message>
         <source>Phone copied to clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Телефон скопирован в буфер обмена</translation>
     </message>
     <message>
         <source>Anonymous Number</source>
         <comment>user phone number header</comment>
-        <translation type="unfinished"></translation>
+        <translation>Анонимный номер</translation>
     </message>
     <message>
         <source>Mobile</source>
         <comment>user phone number header</comment>
-        <translation type="unfinished"></translation>
+        <translation>Телефон</translation>
     </message>
     <message>
         <source>%1 is a collectible phone number which was bought on %2 on %3 for %4</source>
         <comment>%1 is the phone number, %2 is the platform name (e.g. Fragment), %3 is the date the username was bought on, %4 is the paid cryptocurrency amount. Example: +88812345678 is a phone number username which was bought on Fragment on Apr 23, 2024 for 100 Grams</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 — коллекционный номер телефона, приобретённый на платформе %2 %3 за %4</translation>
     </message>
     <message>
         <source>Copy phone number</source>
-        <translation type="unfinished"></translation>
+        <translation>Копировать телефон</translation>
     </message>
     <message>
         <source>also %1</source>
         <comment>Additional usernames of a user or a channel</comment>
-        <translation type="unfinished"></translation>
+        <translation>а также</translation>
     </message>
     <message>
         <source>%1 is a collectible username which was bought on %2 on %3 for %4</source>
         <comment>%1 is the username, %2 is the platform name (e.g. Fragment), %3 is the date the username was bought on, %4 is the paid cryptocurrency amount. Example: @snow is a collectible username which was bought on Fragment on Apr 23, 2024 for 100 Grams</comment>
-        <translation type="unfinished"></translation>
+        <translation>%1 — коллекционное имя пользователя, приобретённый на платформе %2 %3 за %4</translation>
     </message>
     <message>
         <source>Copy username</source>
-        <translation type="unfinished"></translation>
+        <translation>Копировать имя пользователя</translation>
     </message>
 </context>
 <context>
@@ -836,67 +836,67 @@
     <message>
         <source>Media</source>
         <comment>Button: Chat media (photos and videos)</comment>
-        <translation type="unfinished"></translation>
+        <translation>Медиа</translation>
     </message>
     <message>
         <source>GIFs</source>
         <comment>Button: Chat GIFs</comment>
-        <translation type="unfinished"></translation>
+        <translation>GIF</translation>
     </message>
     <message>
         <source>Video Messages</source>
         <comment>Button: Chat video messages</comment>
-        <translation type="unfinished"></translation>
+        <translation>Видеосообщения</translation>
     </message>
     <message>
         <source>Files</source>
         <comment>Button: Chat files</comment>
-        <translation type="unfinished">Файлы</translation>
+        <translation>Файлы</translation>
     </message>
     <message>
         <source>Audio</source>
         <comment>Button: Chat audio files</comment>
-        <translation type="unfinished">Аудио</translation>
+        <translation>Аудио</translation>
     </message>
     <message>
         <source>Voice</source>
         <comment>Button: Chat voice messages (short)</comment>
-        <translation type="unfinished"></translation>
+        <translation>Голосовые</translation>
     </message>
     <message>
         <source>Links</source>
         <comment>Button: Chat shared links</comment>
-        <translation type="unfinished"></translation>
+        <translation>Ссылки</translation>
     </message>
     <message>
         <source>Subscribers</source>
         <comment>Button: channel subscribers</comment>
-        <translation type="unfinished"></translation>
+        <translation>Подписчики</translation>
     </message>
     <message>
         <source>Members</source>
         <comment>Button: Group Members</comment>
-        <translation type="unfinished"></translation>
+        <translation>Участники</translation>
     </message>
     <message>
         <source>Groups</source>
         <comment>Button: groups in common (short)</comment>
-        <translation type="unfinished">Группы</translation>
+        <translation>Группы</translation>
     </message>
     <message>
         <source>Similar channels</source>
         <comment>Profile tab</comment>
-        <translation type="unfinished"></translation>
+        <translation>Похожие каналы</translation>
     </message>
     <message>
         <source>Similar bots</source>
         <comment>Profile tab</comment>
-        <translation type="unfinished"></translation>
+        <translation>Похожие боты</translation>
     </message>
     <message>
         <source>Settings</source>
         <comment>Button: Chat Settings</comment>
-        <translation type="unfinished">Настройки</translation>
+        <translation>Настройки</translation>
     </message>
 </context>
 <context>
@@ -1003,7 +1003,7 @@
     <message>
         <source>View as Messages</source>
         <comment>view a forum chat in full chat mode</comment>
-        <translation>Посмотр по сообщениям</translation>
+        <translation>Просмотр по сообщениям</translation>
     </message>
     <message>
         <source>View as Topics</source>
@@ -1154,16 +1154,16 @@
     <name>ChooseLanguagePage</name>
     <message>
         <source>Language</source>
-        <translation type="unfinished">Язык</translation>
+        <translation>Язык</translation>
     </message>
     <message>
         <source>%2Device Language%3 (%1)</source>
         <comment>Indicator in language selection page for translation that a certain language is currently set as the device language</comment>
-        <translation type="unfinished">%2Язык системы%3 (%1)</translation>
+        <translation>%2Язык системы%3 (%1)</translation>
     </message>
     <message>
         <source>Device Language</source>
-        <translation type="unfinished">Язык системы</translation>
+        <translation>Язык системы</translation>
     </message>
 </context>
 <context>
@@ -1193,19 +1193,19 @@
     <name>CollectibleMenu</name>
     <message>
         <source>Loading…</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузка…</translation>
     </message>
     <message>
         <source>Copy link</source>
-        <translation type="unfinished"></translation>
+        <translation>Копировать ссылку</translation>
     </message>
     <message>
         <source>Link copied to clipboard</source>
-        <translation type="unfinished">Ссылка скопирована</translation>
+        <translation>Ссылка скопирована</translation>
     </message>
     <message>
         <source>Learn more</source>
-        <translation type="unfinished"></translation>
+        <translation>Подробнее</translation>
     </message>
 </context>
 <context>
@@ -1285,7 +1285,7 @@ Please take a look at the %1Telegram FAQ%2: it has answers to most questions and
     <message numerus="yes">
         <source>chats</source>
         <translation>
-            <numerusform>чатe</numerusform>
+            <numerusform>чате</numerusform>
             <numerusform>чатах</numerusform>
             <numerusform>чатах</numerusform>
         </translation>
@@ -1293,7 +1293,7 @@ Please take a look at the %1Telegram FAQ%2: it has answers to most questions and
     <message numerus="yes">
         <source>unread messages</source>
         <comment>Keep short if possible</comment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>новое
 сообщение</numerusform>
             <numerusform>новых
@@ -1476,7 +1476,7 @@ Please take a look at the %1Telegram FAQ%2: it has answers to most questions and
     <message>
         <source>Edit own tags</source>
         <comment>member permission</comment>
-        <translation type="unfinished"></translation>
+        <translation>Изменение своего тега</translation>
     </message>
 </context>
 <context>
@@ -1543,15 +1543,15 @@ Please take a look at the %1Telegram FAQ%2: it has answers to most questions and
     <name>InformationListItemBase</name>
     <message>
         <source>Copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопировано</translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished">Копировать</translation>
+        <translation>Копировать</translation>
     </message>
     <message>
         <source>Translate</source>
-        <translation type="unfinished">Перевод</translation>
+        <translation>Перевести</translation>
     </message>
 </context>
 <context>
@@ -1659,7 +1659,7 @@ Please take a look at the %1Telegram FAQ%2: it has answers to most questions and
     </message>
     <message>
         <source>Please enter your valid email address.</source>
-        <translation>Пожалуста, введите корректный адрес электронной почты.</translation>
+        <translation>Пожалуйста, введите корректный адрес электронной почты.</translation>
     </message>
     <message>
         <source>Code</source>
@@ -1680,7 +1680,7 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>By accepting, you agree to the Telegram Terms of Service:</source>
-        <translation>Продолжая, вы соглашаетесь с пользовательское соглашением Telegram</translation>
+        <translation>Продолжая, вы соглашаетесь с пользовательским соглашением Telegram</translation>
     </message>
     <message>
         <source>Notify my contacts</source>
@@ -1838,15 +1838,15 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>Edit fact check</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить разъяснение</translation>
     </message>
     <message>
         <source>Add fact check</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить разъяснение</translation>
     </message>
     <message>
         <source>Fact check</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверка фактов</translation>
     </message>
 </context>
 <context>
@@ -1909,12 +1909,12 @@ Pull down to visit telegram.org</source>
     <message>
         <source>Fact check</source>
         <comment>Message fact check</comment>
-        <translation type="unfinished"></translation>
+        <translation>Проверка фактов</translation>
     </message>
     <message>
         <source>This clarification was provided by Telegram.</source>
         <comment>Fact check info</comment>
-        <translation type="unfinished"></translation>
+        <translation>Это разъяснение было предоставлено Telegram.</translation>
     </message>
 </context>
 <context>
@@ -1938,7 +1938,7 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>You</source>
-        <translation type="unfinished">Вы</translation>
+        <translation>Вы</translation>
     </message>
 </context>
 <context>
@@ -2032,7 +2032,7 @@ Pull down to visit telegram.org</source>
     <name>MessageVoiceNote</name>
     <message>
         <source>Voice message</source>
-        <translation type="unfinished">Голосовое сообщение</translation>
+        <translation>Голосовое сообщение</translation>
     </message>
 </context>
 <context>
@@ -2104,7 +2104,7 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>The other user must come online for the secret chat to be created.</source>
-        <translation>Пользователь должен появиться в сети, чтобы секрутный чат был создан.</translation>
+        <translation>Пользователь должен появиться в сети, чтобы секретный чат был создан.</translation>
     </message>
 </context>
 <context>
@@ -2966,43 +2966,43 @@ Pull down to visit telegram.org</source>
     <name>ProfileTabComboBox</name>
     <message>
         <source>Main profile tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Основная вкладка профиля</translation>
     </message>
     <message>
         <source>Choose the tab to appear first in the profile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите вкладку на первом месте в профиле.</translation>
     </message>
     <message>
         <source>Posts</source>
-        <translation type="unfinished"></translation>
+        <translation>Публикации</translation>
     </message>
     <message>
         <source>Gifts</source>
-        <translation type="unfinished"></translation>
+        <translation>Подарки</translation>
     </message>
     <message>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Медиа</translation>
     </message>
     <message>
         <source>Files</source>
-        <translation type="unfinished">Файлы</translation>
+        <translation>Файлы</translation>
     </message>
     <message>
         <source>Music</source>
-        <translation type="unfinished">Музыка</translation>
+        <translation>Музыка</translation>
     </message>
     <message>
         <source>Links</source>
-        <translation type="unfinished"></translation>
+        <translation>Ссылки</translation>
     </message>
     <message>
         <source>Voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Голосовые</translation>
     </message>
     <message>
         <source>GIFs</source>
-        <translation type="unfinished"></translation>
+        <translation>GIF</translation>
     </message>
 </context>
 <context>
@@ -3117,22 +3117,22 @@ Pull down to visit telegram.org</source>
     <message>
         <source>MTPROTO</source>
         <comment>proxy</comment>
-        <translation type="unfinished">MTPROTO</translation>
+        <translation>MTPROTO</translation>
     </message>
     <message>
         <source>SOCKS5</source>
         <comment>proxy</comment>
-        <translation type="unfinished">SOCKS5</translation>
+        <translation>SOCKS5</translation>
     </message>
     <message>
         <source>HTTP</source>
         <comment>proxy</comment>
-        <translation type="unfinished">HTTP</translation>
+        <translation>HTTP</translation>
     </message>
     <message>
         <source>WEB</source>
         <comment>proxy</comment>
-        <translation type="unfinished"></translation>
+        <translation>WEB</translation>
     </message>
 </context>
 <context>
@@ -3249,7 +3249,7 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>Disables offline caching. Certain features may be limited or missing in this mode. Changes require a restart of the app to take effect.</source>
-        <translation>Отключает оффлайн-кэш. Некоторые функции моугут быть ограничены или недоступны в этом режиме. Для применения изменений перезапустите приложение.</translation>
+        <translation>Отключает оффлайн-кэш. Некоторые функции могут быть ограничены или недоступны в этом режиме. Для применения изменений перезапустите приложение.</translation>
     </message>
     <message>
         <source>TDLib log verbosity</source>
@@ -3274,12 +3274,12 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>Experimental</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспериментально</translation>
     </message>
     <message>
         <source>These settings may not work as expected, and can break the app. Any of them may disappear in a future update. Use at your own risk.</source>
         <comment>Experimental settings</comment>
-        <translation type="unfinished"></translation>
+        <translation>Эти настройки могут не работать или мешать работе приложения. Любые из этих настроек могут перестать быть доступными в следующей версии. Не используйте их, если не уверены в том, что делаете.</translation>
     </message>
 </context>
 <context>
@@ -3440,30 +3440,30 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>There will be a slight delay before the messages will be read</source>
-        <translation>Перед чтением сообшений будет небольшая задержка</translation>
+        <translation>Перед чтением сообщений будет небольшая задержка</translation>
     </message>
 </context>
 <context>
     <name>SettingsLanguage</name>
     <message>
         <source>Language</source>
-        <translation type="unfinished">Язык</translation>
+        <translation>Язык</translation>
     </message>
     <message>
         <source>Translate Messages</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевод сообщений</translation>
     </message>
     <message>
         <source>Show translate button</source>
-        <translation type="unfinished"></translation>
+        <translation>Показывать кнопку «Перевести»</translation>
     </message>
     <message>
         <source>Use system language</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать системный язык</translation>
     </message>
     <message>
         <source>Restart the app to apply</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезапустите приложение, чтобы изменения вступили в силу</translation>
     </message>
 </context>
 <context>
@@ -3722,23 +3722,23 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>Links</source>
-        <translation type="unfinished"></translation>
+        <translation>Ссылки</translation>
     </message>
     <message>
         <source>Ping proxies from links automatically</source>
-        <translation type="unfinished"></translation>
+        <translation>Автоматически проверять пинг прокси-серверов из ссылок</translation>
     </message>
     <message>
         <source>Secret chats</source>
-        <translation type="unfinished"></translation>
+        <translation>Секретные чаты</translation>
     </message>
     <message>
         <source>Link Previews</source>
-        <translation type="unfinished"></translation>
+        <translation>Предпросмотр ссылок</translation>
     </message>
     <message>
         <source>Link previews will be generated on Telegram servers. We do not store any data about the links you send.</source>
-        <translation type="unfinished"></translation>
+        <translation>Предпросмотр для ссылок создаётся на серверах Telegram. Мы не храним данные об отправленных Вами ссылках.</translation>
     </message>
 </context>
 <context>
@@ -4833,7 +4833,7 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>joined the chat from the &quot;%1&quot; community</source>
-        <translation>присоединил(ась)ся к чату из сообщества &quot;%1&quot;</translation>
+        <translation>присоединился(-ась) к чату из сообщества &quot;%1&quot;</translation>
     </message>
     <message>
         <source>added the chat to the &quot;%1&quot; community</source>
@@ -4842,7 +4842,7 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>added the chat to the &quot;%1&quot; community</source>
-        <translation>добавил(a) чат в сообщество &quot;%1&quot;</translation>
+        <translation>добавил(а) чат в сообщество &quot;%1&quot;</translation>
     </message>
     <message>
         <source>removed the chat from the community</source>
@@ -4942,7 +4942,7 @@ Pull down to visit telegram.org</source>
     </message>
     <message>
         <source>was added to this chat</source>
-        <translation>был(-а) добавлена в чат</translation>
+        <translation>был(а) добавлен(а) в чат</translation>
     </message>
     <message>
         <source>have added %1 to the chat</source>
@@ -4952,11 +4952,11 @@ Pull down to visit telegram.org</source>
     <message>
         <source>used a QR code and can message this user for free</source>
         <comment>myself</comment>
-        <translation type="unfinished"></translation>
+        <translation>использовали QR-код и теперь можете писать этому пользователю бесплатно</translation>
     </message>
     <message>
         <source>used your QR code and can message you for free</source>
-        <translation type="unfinished"></translation>
+        <translation>использовал(а) QR-код и теперь можете писать этому пользователю бесплатно</translation>
     </message>
 </context>
 <context>

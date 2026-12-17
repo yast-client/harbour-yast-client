@@ -227,6 +227,7 @@ qt5_create_translation(TRANSLATION_QM_FILES
     "qml/"
     "src/"
     "yaqtlib/src/"
+    "yaqtlib/qml/"
     ${TsFiles})
 
 add_custom_target(translations ALL DEPENDS ${TRANSLATION_QM_FILES})
