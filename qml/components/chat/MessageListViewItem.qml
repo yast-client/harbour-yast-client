@@ -558,6 +558,7 @@ MessageListViewItemBase {
                         font.pixelSize: Theme.fontSizeTiny
                         color: textSecondaryColor
                         horizontalAlignment: messageListItem.textAlign
+                        wrapMode: Text.Wrap
 
                         property bool useElapsed: true
                         property bool _reloadText
@@ -598,7 +599,7 @@ MessageListViewItemBase {
                             source: visible ? Functions.getMessageSendingStateIcon(messageId, messagesModel.lastReadOutboxMessageId, myMessage.sending_state) : ''
                             highlighted: isOutgoingRead
                         }
-                        rightPadding: statusIcon.visible ? statusIcon.width + Theme.paddingSmall : 0
+                        rightPadding: statusIcon.visible ? (statusIcon.width + Theme.paddingSmall) : 0
 
                         MouseArea {
                             anchors.fill: parent
