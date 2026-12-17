@@ -241,6 +241,7 @@ MessageListViewItemBase {
                         Item {
                             width: messageInReplyToRow.width
                             height: messageInReplyToRow.height
+
                             InReplyToRow {
                                 id: messageInReplyToRow
                                 layer.enabled: messageInReplyToMouseArea.pressed && !messageListItem.highlighted && !messageListItem.menuOpen
@@ -437,6 +438,56 @@ MessageListViewItemBase {
                     when: extraContentLoader.item && ("highlighted" in extraContentLoader.item) && (typeof extraContentLoader.item.highlighted === "boolean")
                     property: "highlighted"
                     value: messageListItem.highlighted || messageListItem.down || messageListItem.isSelected
+                }
+
+                Loader {
+                    width: parent.width
+                    active: !!myMessage.fact_check
+                    sourceComponent: Component {
+                        Item {
+                            width: parent.width
+                            height: factCheckColumn.height
+
+                            Rectangle {
+                                id: factCheckRectangle
+                                width: Theme.paddingSmall
+                                height: parent.height
+                                color: Theme.secondaryHighlightColor
+                            }
+                            Column {
+                                id: factCheckColumn
+                                anchors {
+                                    left: factCheckRectangle.right
+                                    leftMargin: Theme.paddingSmall
+                                    right: parent.right
+                                }
+                                spacing: Theme.paddingSmall
+
+                                Label {
+                                    width: parent.width
+                                    text: qsTr("Fact check", "Message fact check")
+                                    color: palette.highlightColor
+                                    font.pixelSize: Theme.fontSizeExtraSmall
+                                    font.bold: true
+                                    truncationMode: TruncationMode.Fade
+                                }
+                                Label {
+                                    width: parent.width
+                                    text: qsTr("This clarification was provided by Telegram.", "Fact check info")
+                                    color: palette.highlightColor
+                                    font.pixelSize: Theme.fontSizeExtraSmall
+                                    wrapMode: Text.Wrap
+                                }
+                                Label {
+                                    width: parent.width
+                                    text: utilities.enhanceMessageText(myMessage.fact_check.text)
+                                    color: palette.secondaryHighlightColor
+                                    font.pixelSize: Theme.fontSizeExtraSmall
+                                    wrapMode: Text.Wrap
+                                }
+                            }
+                        }
+                    }
                 }
 
                 Loader {

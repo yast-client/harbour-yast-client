@@ -102,6 +102,9 @@ Column {
     }
 
     InReplyToRow {
+        id: newMessageInReplyToRow
+        visible: false
+
         onInReplyToMessageChanged:
             if (inReplyToMessage) {
                 newMessageColumn.replyToMessageId = newMessageInReplyToRow.inReplyToMessage.id.toString()
@@ -111,13 +114,13 @@ Column {
                 newMessageColumn.replyToMessageId = "0"
             }
 
-        editable: true
-
-        onClearRequested:
-            newMessageInReplyToRow.inReplyToMessage = null
-
-        id: newMessageInReplyToRow
-        visible: false
+        IconButton {
+            id: removeReplyButton
+            anchors.verticalCenter: parent.verticalCenter
+            icon.source: "image://theme/icon-m-clear"
+            onClicked: newMessageInReplyToRow.inReplyToMessage = null
+        }
+        extraColumnPadding: removeReplyButton.visible ? (Theme.paddingSmall + removeReplyButton.width) : 0
     }
 
     Column {
