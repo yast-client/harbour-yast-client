@@ -8,13 +8,16 @@ import Sailfish.Silica 1.0
 MessageAudio {
     id: message
     fileInformation: rawMessage.content.voice_note.voice
-    primaryText: qsTr("Voice Note")
+    primaryText: qsTr("Voice message")
     secondaryText: ""
+    tertiaryText: durationText + (!isPlayingOrStarted && !rawMessage.content.is_listened ? '<font color="%1"> ●</font>'.arg(palette.highlightColor) : '')
     duration: rawMessage.content.voice_note.duration
     thumbnail: null
     minithumbnail: null
 
     slider.anchors.topMargin: 0
+
+    audioPlayer.onStopped: tdLibWrapper.openMessageContent(chatId, messageId)
 
     Row {
         id: background

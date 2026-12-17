@@ -16,7 +16,8 @@ MessageContentFileInfoBase {
     thumbnail: rawMessage.content.audio.album_cover_thumbnail
     minithumbnail: rawMessage.content.audio.album_cover_minithumbnail
 
-    property string durationText: (audioPlayer.position > 0 || audioPlayer.playbackState === Audio.PlayingState ? (Format.formatDuration(audioPlayer.position/1000, Formatter.DurationShort)+" / ") : "") + Format.formatDuration(contentItem.duration > 0 ? contentItem.duration : (audioPlayer.duration/1000), Formatter.DurationShort)
+    property bool isPlayingOrStarted: audioPlayer.position > 0 || audioPlayer.playbackState === Audio.PlayingState
+    property string durationText: (isPlayingOrStarted ? (Format.formatDuration(audioPlayer.position/1000, Formatter.DurationShort)+" / ") : "") + Format.formatDuration(contentItem.duration > 0 ? contentItem.duration : (audioPlayer.duration/1000), Formatter.DurationShort)
     property string performer: rawMessage.content.audio.performer
     property string title: rawMessage.content.audio.title
     property string fileName: rawMessage.content.audio.file_name
@@ -28,6 +29,7 @@ MessageContentFileInfoBase {
     tertiaryText: durationText
 
     property alias slider: slider
+    property alias audioPlayer: audioPlayer
 
     leftButton {
         icon.source: audioPlayer.playbackState === Audio.PlayingState || (file.isDownloadingActive && audioPlayer.autoPlay) ? "image://theme/icon-m-pause": "image://theme/icon-m-play"
