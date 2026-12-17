@@ -528,32 +528,9 @@ MessageListViewItemBase {
                     layoutDirection: isOutgoing ? Qt.RightToLeft : Qt.LeftToRight
                     spacing: Theme.paddingSmall
 
-                    Icon {
-                        id: pinnedIcon
-                        anchors.verticalCenter: parent.verticalCenter
-                        source: Qt.resolvedUrl("../../../images/icon-s-pin.svg")
-                        color: textSecondaryColor
-                        visible: !isSponsored && myMessage.is_pinned
-                        width: visible ? Theme.iconSizeSmall : 0
-                        height: Theme.iconSizeSmall
-                        sourceSize {
-                            width: width
-                            height: height
-                        }
-                    }
-
-                    Icon {
-                        id: editedIcon
-                        anchors.verticalCenter: parent.verticalCenter
-                        source: "image://theme/icon-s-edit"
-                        color: textSecondaryColor
-                        visible: !isSponsored && myMessage.edit_date > 0
-                        width: visible ? implicitWidth : 0
-                    }
-
                     Text {
                         id: messageStatusText
-                        width: parent.width - editedIcon.width - pinnedIcon.width
+                        width: Math.min(implicitWidth, parent.width - (editedIcon.width + pinnedIcon.width + parent.spacing * (editedIcon.visible + pinnedIcon.visible)))
                         anchors.verticalCenter: parent.verticalCenter
                         font.pixelSize: Theme.fontSizeTiny
                         color: textSecondaryColor
@@ -611,6 +588,29 @@ MessageListViewItemBase {
                                     Clipboard.text = messageId
                                     appNotification.show("Message ID copied to clipboard")
                                 }
+                        }
+                    }
+
+                    Icon {
+                        id: editedIcon
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: "image://theme/icon-s-edit"
+                        color: textSecondaryColor
+                        visible: !isSponsored && myMessage.edit_date > 0
+                        width: visible ? implicitWidth : 0
+                    }
+
+                    Icon {
+                        id: pinnedIcon
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: Qt.resolvedUrl("../../../images/icon-s-pin.svg")
+                        color: textSecondaryColor
+                        visible: !isSponsored && myMessage.is_pinned
+                        width: visible ? Theme.iconSizeSmall : 0
+                        height: Theme.iconSizeSmall
+                        sourceSize {
+                            width: width
+                            height: height
                         }
                     }
                 }
