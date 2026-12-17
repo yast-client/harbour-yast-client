@@ -164,6 +164,14 @@
         <source>Czech</source>
         <translation>Ceco</translation>
     </message>
+    <message>
+        <source>yaqtlib is a yet another Qt TDLib library. Extracted from YAST Client, it is designed for developing Telegram clients for Mer-based systems with ease.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library for drawing Lottie animations</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AddContactDialog</name>
@@ -549,11 +557,6 @@
         <translation>Info</translation>
     </message>
     <message>
-        <source>Phone Number</source>
-        <comment>user phone number header</comment>
-        <translation>Telefono</translation>
-    </message>
-    <message>
         <source>Invite Link</source>
         <comment>header</comment>
         <translation>Link d&apos;invito</translation>
@@ -636,6 +639,48 @@
     <message>
         <source>%1 uses an unofficial Telegram client. Messages to this user may be less secure</source>
         <translation>%1 usa un client Telegram non ufficiale. I messaggi con questo utente potrebbero essere meno sicuri</translation>
+    </message>
+    <message>
+        <source>Bio</source>
+        <comment>user bio header</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Phone copied to clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Anonymous Number</source>
+        <comment>user phone number header</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mobile</source>
+        <comment>user phone number header</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is a collectible phone number which was bought on %2 on %3 for %4</source>
+        <comment>%1 is the phone number, %2 is the platform name (e.g. Fragment), %3 is the date the username was bought on, %4 is the paid cryptocurrency amount. Example: +88812345678 is a phone number username which was bought on Fragment on Apr 23, 2024 for 100 Grams</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy phone number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>also %1</source>
+        <comment>Additional usernames of a user or a channel</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is a collectible username which was bought on %2 on %3 for %4</source>
+        <comment>%1 is the username, %2 is the platform name (e.g. Fragment), %3 is the date the username was bought on, %4 is the paid cryptocurrency amount. Example: @snow is a collectible username which was bought on Fragment on Apr 23, 2024 for 100 Grams</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy username</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1095,6 +1140,22 @@
     </message>
 </context>
 <context>
+    <name>ChooseLanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Lingua</translation>
+    </message>
+    <message>
+        <source>%2Device Language%3 (%1)</source>
+        <comment>Indicator in language selection page for translation that a certain language is currently set as the device language</comment>
+        <translation type="unfinished">%2Lingua dispositivo%3 (%1)</translation>
+    </message>
+    <message>
+        <source>Device Language</source>
+        <translation type="unfinished">Lingua dispositivo</translation>
+    </message>
+</context>
+<context>
     <name>ClearPaymentInfoDialog</name>
     <message>
         <source>Clear payment info</source>
@@ -1115,6 +1176,25 @@
     <message>
         <source>Payment info</source>
         <translation>Metodo di pagamento</translation>
+    </message>
+</context>
+<context>
+    <name>CollectibleMenu</name>
+    <message>
+        <source>Loading…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy link</source>
+        <translation type="unfinished">Copia collegamento</translation>
+    </message>
+    <message>
+        <source>Link copied to clipboard</source>
+        <translation type="unfinished">Collegamento copiato negli appunti</translation>
+    </message>
+    <message>
+        <source>Learn more</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1198,7 +1278,8 @@ Per favore dai uno sguardo alla %1FAQ di Telegram%2: contiene risposte per la ma
     </message>
     <message numerus="yes">
         <source>unread messages</source>
-        <translation>
+        <comment>Keep short if possible</comment>
+        <translation type="unfinished">
             <numerusform>messaggio non letto</numerusform>
             <numerusform>messaggi non letti</numerusform>
         </translation>
@@ -1437,6 +1518,21 @@ Per favore dai uno sguardo alla %1FAQ di Telegram%2: contiene risposte per la ma
     <message>
         <source>This message was deleted</source>
         <translation>Il messaggio è stato cancellato</translation>
+    </message>
+</context>
+<context>
+    <name>InformationListItemBase</name>
+    <message>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished">Copia</translation>
+    </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Traduci</translation>
     </message>
 </context>
 <context>
@@ -1719,6 +1815,18 @@ Trascina in basso per visitare telegram.org</translation>
         <comment>Forwarded message original date</comment>
         <translation>Inviato originariamente %1</translation>
     </message>
+    <message>
+        <source>Edit fact check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add fact check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fact check</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MessageDice</name>
@@ -1768,10 +1876,6 @@ Trascina in basso per visitare telegram.org</translation>
         <translation>Messaggio sponsorizzato</translation>
     </message>
     <message>
-        <source>edited</source>
-        <translation>modificato</translation>
-    </message>
-    <message>
         <source>for %1</source>
         <comment>guest bot caller</comment>
         <translation>per %1</translation>
@@ -1780,6 +1884,16 @@ Trascina in basso per visitare telegram.org</translation>
         <source>The account was hidden by the user</source>
         <comment>Forwarded message</comment>
         <translation>Messaggio inoltrato</translation>
+    </message>
+    <message>
+        <source>Fact check</source>
+        <comment>Message fact check</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This clarification was provided by Telegram.</source>
+        <comment>Fact check info</comment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1892,8 +2006,8 @@ Trascina in basso per visitare telegram.org</translation>
 <context>
     <name>MessageVoiceNote</name>
     <message>
-        <source>Voice Note</source>
-        <translation>Nota vocale</translation>
+        <source>Voice message</source>
+        <translation type="unfinished">Nota vocale</translation>
     </message>
 </context>
 <context>
@@ -3113,6 +3227,15 @@ Trascina in basso per visitare telegram.org</translation>
         <source>File</source>
         <translation>File</translation>
     </message>
+    <message>
+        <source>Experimental</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These settings may not work as expected, and can break the app. Any of them may disappear in a future update. Use at your own risk.</source>
+        <comment>Experimental settings</comment>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SettingsAppearance</name>
@@ -3267,16 +3390,35 @@ Trascina in basso per visitare telegram.org</translation>
         <translation>Invia allegati con il tasto invio</translation>
     </message>
     <message>
-        <source>Show translate option for messages</source>
-        <translation>Mostra l&apos;opzione traduci per i messaggi</translation>
-    </message>
-    <message>
         <source>Parse markdown when sending messages</source>
         <translation>Interpreta markdown quando invii i messaggi</translation>
     </message>
     <message>
         <source>There will be a slight delay before the messages will be read</source>
         <translation>Ci sarà un leggero ritardo prima che i messaggi siano letti</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsLanguage</name>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished">Lingua</translation>
+    </message>
+    <message>
+        <source>Translate Messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show translate button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use system language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart the app to apply</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3533,6 +3675,26 @@ Trascina in basso per visitare telegram.org</translation>
         <source>Clear payment and shipping info</source>
         <translation>Pulisci metodi di pagamento e indirizzi di spedizione</translation>
     </message>
+    <message>
+        <source>Links</source>
+        <translation type="unfinished">Collegamenti</translation>
+    </message>
+    <message>
+        <source>Ping proxies from links automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Secret chats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link Previews</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link previews will be generated on Telegram servers. We do not store any data about the links you send.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SettingsSession</name>
@@ -3773,14 +3935,6 @@ Trascina in basso per visitare telegram.org</translation>
     </message>
 </context>
 <context>
-    <name>TDLibMessageSender</name>
-    <message>
-        <source>Unknown</source>
-        <comment>An unknown chat or user</comment>
-        <translation>Sconosciuto</translation>
-    </message>
-</context>
-<context>
     <name>TDLibWrapper</name>
     <message>
         <source>Waiting for network…</source>
@@ -3878,19 +4032,6 @@ Trascina in basso per visitare telegram.org</translation>
     <message>
         <source>Copy</source>
         <translation>Copia</translation>
-    </message>
-    <message>
-        <source>Language</source>
-        <translation>Lingua</translation>
-    </message>
-    <message>
-        <source>%2Device Language%3 (%1)</source>
-        <comment>Indicator in language selection page for translation that a certain language is currently set as the device language</comment>
-        <translation>%2Lingua dispositivo%3 (%1)</translation>
-    </message>
-    <message>
-        <source>Device Language</source>
-        <translation>Lingua dispositivo</translation>
     </message>
     <message>
         <source>Summarize</source>
