@@ -533,7 +533,7 @@ MessageListViewItemBase {
                         anchors.verticalCenter: parent.verticalCenter
                         source: Qt.resolvedUrl("../../../images/icon-s-pin.svg")
                         color: textSecondaryColor
-                        visible: myMessage.is_pinned
+                        visible: !isSponsored && myMessage.is_pinned
                         width: visible ? Theme.iconSizeSmall : 0
                         height: Theme.iconSizeSmall
                         sourceSize {
@@ -547,7 +547,7 @@ MessageListViewItemBase {
                         anchors.verticalCenter: parent.verticalCenter
                         source: "image://theme/icon-s-edit"
                         color: textSecondaryColor
-                        visible: myMessage.edit_date > 0
+                        visible: !isSponsored && myMessage.edit_date > 0
                         width: visible ? implicitWidth : 0
                     }
 
