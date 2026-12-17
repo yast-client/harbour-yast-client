@@ -19,6 +19,7 @@ MessageListViewItemBase {
     Behavior on contentHeight { NumberAnimation { duration: 200 } }
 
     readonly property color textColor: isOutgoing ? Theme.highlightColor : Theme.primaryColor
+    readonly property color textSecondaryColor: isOutgoing ? Theme.secondaryHighlightColor : Theme.secondaryColor
     readonly property int textAlign: isOutgoing ? Text.AlignRight : Text.AlignLeft
     readonly property bool isUnread: messagesView.readable && !isOutgoing && !isSponsored && messagesModel.lastReadInboxMessageId && messageId > messagesModel.lastReadInboxMessageId
 
@@ -471,66 +472,94 @@ MessageListViewItemBase {
                         messageStatusText.update()
                 }
 
-                Text {
-                    id: messageStatusText
+                Row {
                     width: parent.width
-                    font.pixelSize: Theme.fontSizeTiny
-                    color: isOutgoing ? Theme.secondaryHighlightColor : Theme.secondaryColor
-                    horizontalAlignment: messageListItem.textAlign
-
-                    property bool useElapsed: true
-                    property bool _reloadText
-                    function update() { _reloadText = !_reloadText }
-                    text: {
-                        // https://stackoverflow.com/questions/48325115/qml-programmatically-update-binding
-                        if (_reloadText && !_reloadText) return ''
-
-                        if (!myMessage) return ''
-                        if (myMessage['@type'] === 'sponsoredMessage')
-                            return myMessage.is_recommended ? qsTr("Recommended Message") : qsTr("Sponsored Message")
-
-                        var messageStatusSuffix = ''
-                        if (myMessage.edit_date > 0)
-                            messageStatusSuffix += ' - ' + qsTr("edited")
-                        if (myMessage.author_signature && !showUserInfo)
-                            messageStatusSuffix += " - " + myMessage.author_signature
-
-                        if (Debug.enabled)
-                            messageStatusSuffix += " (ID: " + messageId + ")"
-
-                        return (messageViewCount ? (Emoji.emojify('👁️ ', Theme.fontSizeTiny) + Functions.getShortenedCount(messageViewCount) + ' ') : '')
-                                + (useElapsed ? Functions.getDateTimeElapsed : Functions.getDateTimeTranslated)(myMessage.date)
-                                + messageStatusSuffix
-                    }
+                    layoutDirection: isOutgoing ? Qt.RightToLeft : Qt.LeftToRight
+                    spacing: Theme.paddingSmall
 
                     Icon {
-                        id: statusIcon
+                        id: pinnedIcon
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: Qt.resolvedUrl("../../../images/icon-s-pin.svg")
+                        color: textSecondaryColor
+                        visible: myMessage.is_pinned
                         width: visible ? Theme.iconSizeSmall : 0
-                        height: width
+                        height: Theme.iconSizeSmall
                         sourceSize {
                             width: width
                             height: height
                         }
-                        anchors {
-                            right: parent.right
-                            verticalCenter: parent.verticalCenter
-                        }
-                        visible: messagesView.readable && isOutgoing
-                        source: visible ? Functions.getMessageSendingStateIcon(messageId, messagesModel.lastReadOutboxMessageId, myMessage.sending_state) : ''
-                        highlighted: isOutgoingRead
                     }
-                    rightPadding: statusIcon.visible ? statusIcon.width + Theme.paddingSmall : 0
 
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: !messageListItem.precalculatedValues.pageIsSelecting
-                        onClicked:
-                            messageStatusText.useElapsed = !messageStatusText.useElapsed
-                        onPressAndHold:
-                            if (Debug.enabled) {
-                                Clipboard.text = messageId
-                                appNotification.show("Message ID copied to clipboard")
+                    Icon {
+                        id: editedIcon
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: "image://theme/icon-s-edit"
+                        color: textSecondaryColor
+                        visible: myMessage.edit_date > 0
+                        width: visible ? implicitWidth : 0
+                    }
+
+                    Text {
+                        id: messageStatusText
+                        width: parent.width - editedIcon.width - pinnedIcon.width
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.pixelSize: Theme.fontSizeTiny
+                        color: textSecondaryColor
+                        horizontalAlignment: messageListItem.textAlign
+
+                        property bool useElapsed: true
+                        property bool _reloadText
+                        function update() { _reloadText = !_reloadText }
+                        text: {
+                            // https://stackoverflow.com/questions/48325115/qml-programmatically-update-binding
+                            if (_reloadText && !_reloadText) return ''
+
+                            if (!myMessage) return ''
+                            if (myMessage['@type'] === 'sponsoredMessage')
+                                return myMessage.is_recommended ? qsTr("Recommended Message") : qsTr("Sponsored Message")
+
+                            var messageStatusSuffix = ''
+                            if (myMessage.author_signature && !showUserInfo)
+                                messageStatusSuffix += " - " + myMessage.author_signature
+
+                            if (Debug.enabled)
+                                messageStatusSuffix += " (ID: " + messageId + ")"
+
+                            return (messageViewCount ? (Emoji.emojify('👁️ ', Theme.fontSizeTiny) + Functions.getShortenedCount(messageViewCount) + ' ') : '')
+                                    + (useElapsed ? Functions.getDateTimeElapsed : Functions.getDateTimeTranslated)(myMessage.date)
+                                    + messageStatusSuffix
+                        }
+
+                        Icon {
+                            id: statusIcon
+                            width: visible ? Theme.iconSizeSmall : 0
+                            height: width
+                            sourceSize {
+                                width: width
+                                height: height
                             }
+                            anchors {
+                                right: parent.right
+                                verticalCenter: parent.verticalCenter
+                            }
+                            visible: messagesView.readable && isOutgoing
+                            source: visible ? Functions.getMessageSendingStateIcon(messageId, messagesModel.lastReadOutboxMessageId, myMessage.sending_state) : ''
+                            highlighted: isOutgoingRead
+                        }
+                        rightPadding: statusIcon.visible ? statusIcon.width + Theme.paddingSmall : 0
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: !messageListItem.precalculatedValues.pageIsSelecting
+                            onClicked:
+                                messageStatusText.useElapsed = !messageStatusText.useElapsed
+                            onPressAndHold:
+                                if (Debug.enabled) {
+                                    Clipboard.text = messageId
+                                    appNotification.show("Message ID copied to clipboard")
+                                }
+                        }
                     }
                 }
 
