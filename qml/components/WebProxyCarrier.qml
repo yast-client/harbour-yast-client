@@ -27,7 +27,7 @@ RawWebView {
     }
     Component.onDestruction: Debug.log("[WebProxyCarrier] Carrier destroyed", carrierId)
 
-    // TODO: block requests to wrong hosts from other placestoo (e.g. iframes, fetch() from JS and so on)
+    // TODO: block requests to wrong hosts from other places too (e.g. iframes, fetch() from JS and so on)
     onUrlChanged: {
         var strUrl = String(url)
         if (!strUrl.indexOf(origin + pathPrefix) === 0 && !strUrl.indexOf(origin + ':443' + pathPrefix) === 0) {

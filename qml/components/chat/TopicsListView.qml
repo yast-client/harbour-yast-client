@@ -191,8 +191,7 @@ Item {
                         topicId: {'@type': 'messageTopicForum', 'forum_topic_id': topicMessagesModel.forumTopicId}
                         forumTopicName: topicMessagesModel.name
                         messageSource: TDLibAPI.MessageSourceForumTopicHistory
-                        draftMessage: forumTopicData.draft_message
-                        unreadCount: forumTopicData.unread_count
+                        messageableInformation: forumTopicData
                         showPinnedMessage: false
 
                         ForumTopicMessagesModel {

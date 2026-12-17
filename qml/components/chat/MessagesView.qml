@@ -18,8 +18,9 @@ Column {
     property var topicId
     readonly property bool isForumTopic: !!topicId && topicId['@type'] === 'messageTopicForum'
     property string forumTopicName
+    property var messageableInformation: chatInformation
     property int messageSource: TDLibAPI.MessageSourceAuto
-    property var draftMessage: chatInformation.draft_message
+    property var draftMessage: messageableInformation.draft_message
     property bool readable: true
     property bool showPinnedMessage: !experimentalSettings.disablePinnedMessages && readable
     property bool preloaded: !readable
@@ -31,7 +32,10 @@ Column {
     readonly property bool isSelecting: selectedMessages.length > 0
     readonly property bool containsSponsoredMessages: !!(messagesModel && messagesModel.containsSponsoredMessages)
     property var messageIdToScrollTo
-    property int unreadCount: chatInformation.unread_count
+    property int unreadCount: readable ? messageableInformation.unread_count : 0
+    property int unreadMentionCount: readable ? messageableInformation.unread_mention_count : 0
+    property int unreadReactionCount: readable ? messageableInformation.unread_reaction_count : 0
+    property int unreadPollVoteCount: readable ? messageableInformation.unread_poll_vote_count : 0
     property bool isPrepared
     property bool isActive: true // FIXME: (maybe) see if this can be done better
 
@@ -278,13 +282,10 @@ Column {
         sendMessageContentTimer.start()
     }
 
-    function readAllInteractions() {
-        if (!topicId || isForumTopic) {
-            var forumTopicId = isForumTopic ? topicId.forum_topic_id : 0
-            tdLibWrapper.readAllChatMentions(chatId, forumTopicId)
-            tdLibWrapper.readAllChatReactions(chatId, forumTopicId)
-            tdLibWrapper.readAllChatPollVotes(chatId, forumTopicId)
-        }
+    function getBottomMessageId() {
+        // Use a function instead of a binding so this wouldn't be calculated when not needed
+        if (loading) return 0
+        return messagesModel.getMessageId(chatProxyModel.mapRowFromSource(messagesView.bottomIndex, -1)) || 0
     }
 
     Connections {
@@ -318,8 +319,8 @@ Column {
             }
 
             if (chatView.height > chatView.contentHeight) {
-                log("Chat content quite small...")
-                viewMessageTimer.queueViewMessages(true)
+                log("Chat content quite small, viewing all messages")
+                tdLibWrapper.viewMessages(chatId, messagesModel.getAllMessageIds(), false, messageSource)
             } else if (fromIncrementalUpdate && messagesView.messageIdToScrollTo)
                 tryShowMessageToScrollTo()
 
@@ -345,7 +346,6 @@ Column {
             if ((chatView.manuallyScrolledToBottom && Qt.application.state === Qt.ApplicationActive) || (message.is_outgoing && !message.is_channel_post)) {
                 log("Own message received or was scrolled to bottom, scrolling down to see it...")
                 chatView.scrollToIndex(chatView.count - 1)
-                viewMessageTimer.queueViewMessages(true)
             }
     }
 
@@ -380,6 +380,9 @@ Column {
 
         notificationManager.activeChatId = 0
     }
+
+    onLoadingChanged: if (!loading) chatViewStartupReadTimer.restart()
+    onBottomIndexChanged: chatView.handleScrollPositionChanged()
 
     Timer {
         id: forwardMessagesTimer
@@ -416,41 +419,30 @@ Column {
 
     Timer {
         id: viewMessageTimer
-        interval: appSettings.delayMessageRead ? 1000 : 0
-        property bool viewAll
-        function queueViewMessages(all) {
+        // Use a 0 interval timer instead of a regular function so that it will get triggered once everything is initialized
+        interval: 0
+        function queueViewMessages() {
             if (!readable) return
-            viewAll = all
             restart()
         }
 
         onTriggered: {
-            log("Viewing messages, all:", viewAll, "last read inbox message ID", messagesModel.lastReadInboxMessageId, "unread count", unreadCount)
-            var messageIds
+            log("Viewing messages, last read inbox message ID", messagesModel.lastReadInboxMessageId, "unread count", unreadCount, "from index", topIndex, "to", bottomIndex)
+            var messageIds = []
+            for (var i = topIndex; i <= bottomIndex; i++) {
+                var modelIndex = chatProxyModel.mapRowToSource(i)
+                if (modelIndex < 0) continue
 
-            if (viewAll)
-                messageIds = messagesModel.getAllMessageIds()
-            else {
-                messageIds = []
-                log("Viewing messages from index", topIndex, "to", bottomIndex)
-                for (var i = topIndex; i <= bottomIndex; i++) {
-                    var modelIndex = chatProxyModel.mapRowToSource(i)
-                    if (modelIndex < 0) continue
-
-                    var message = messagesModel.getMessage(modelIndex)
-                    var albumId = message.media_album_id
-                    if (albumId !== '0')
-                        messageIds = messageIds.concat(messagesModel.getMessageIdsForAlbum(albumId))
-                    else
-                        messageIds.push(message.id)
-                }
+                var message = messagesModel.getMessage(modelIndex)
+                var albumId = message.media_album_id
+                if (albumId !== '0')
+                    messageIds = messageIds.concat(messagesModel.getMessageIdsForAlbum(albumId))
+                else
+                    messageIds.push(message.id)
             }
 
             log("Messages to view", JSON.stringify(messageIds))
             tdLibWrapper.viewMessages(chatId, messageIds, false, messageSource)
-
-            if (unreadCount === 0)
-                readAllInteractions()
         }
     }
 
@@ -474,8 +466,7 @@ Column {
 
         property int previousHeight
 
-        Component.onCompleted:
-            previousHeight = height
+        Component.onCompleted: previousHeight = height
 
         onHeightChanged: {
             if (previousHeight > height) {
@@ -486,14 +477,6 @@ Column {
             previousHeight = height
         }
 
-        function initializeIfNeeded() {
-            if (!chatPage.isInitialized) {
-                log("Page is initialized!")
-                chatPage.isInitialized = true
-                chatView.handleScrollPositionChanged()
-            }
-        }
-
         Timer {
             id: chatViewCooldownTimer
             interval: 2000
@@ -501,14 +484,14 @@ Column {
                 log("Cooldown completed...")
                 chatView.inCooldown = false
 
-                chatViewItem.initializeIfNeeded()
+                chatView.handleScrollPositionChanged()
             }
         }
 
         Timer {
             id: chatViewStartupReadTimer
             interval: 200
-            onTriggered: chatViewItem.initializeIfNeeded()
+            onTriggered: chatView.handleScrollPositionChanged()
         }
 
         Loader {
@@ -564,11 +547,11 @@ Column {
                 log("Current position: ", chatView.contentY)
                 log("Contains sponsored messages?", containsSponsoredMessages)
                 updateTopBottomIndex()
-                if (unreadCount > 0 || containsSponsoredMessages) {
+                // FIXME this is kinda wrong
+                if (unreadCount || unreadMentionCount || unreadReactionCount || unreadPollVoteCount || containsSponsoredMessages) {
                     if (bottomIndex > -1)
-                        viewMessageTimer.queueViewMessages(false)
-                } else
-                    readAllInteractions()
+                        viewMessageTimer.queueViewMessages()
+                }
                 manuallyScrolledToBottom = chatView.atYEnd
             }
 
@@ -639,12 +622,12 @@ Column {
                             rightPadding: Theme.horizontalPageMargin
                             text: Emoji.emojify(chatPage.botInformation.description, font.pixelSize)
                             font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.highlightColor
+                            color: palette.highlightColor
                             wrapMode: Text.Wrap
                             textFormat: Text.StyledText
                             horizontalAlignment: Text.AlignHCenter
                             onLinkActivated: handleLink(link)
-                            linkColor: Theme.primaryColor
+                            linkColor: palette.primaryColor
                             visible: (text !== "")
                         }
                     }
@@ -807,52 +790,94 @@ Column {
             running: loading
         }
 
-        Rectangle {
-            width: Theme.fontSizeHuge
-            height: Theme.fontSizeHuge
+        // TODO: ideally this (or, probably, only the button for going to bottom without any unread messages) should integrate with quick scroll somehow
+        Loader {
+            id: unreadButtonsLoader
             anchors {
                 right: parent.right
                 rightMargin: Theme.paddingMedium
                 bottom: parent.bottom
                 bottomMargin: Theme.paddingMedium
             }
-            visible: readable && !loading && chatHeader.visible && !messagesModel.searchQuery && (unreadCount > 0 || (!messagesModel.endReached && chatView.count > 0))
-            property bool highlighted: chatUnreadMessagesMouseArea.containsPress
 
-            // not ideal:
-            color: Theme.rgba(Theme.highlightBackgroundColor, highlighted ? 1.0 : Theme.highlightBackgroundOpacity)
-            radius: width / 2
+            property bool haveUnreadMessages: !loading && (unreadCount > 0 || (!messagesModel.endReached && chatView.count > 0))
+            active: readable && !loading && chatHeader.visible && !messagesModel.searchQuery
+                        && !!(haveUnreadMessages || unreadMentionCount || unreadReactionCount || unreadPollVoteCount)
 
-            Text {
-                visible: unreadCount > 0
-                font.pixelSize: Theme.fontSizeMedium
-                font.bold: true
-                color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                anchors.centerIn: parent
-                text: Functions.formatUnreadCount(unreadCount)
-            }
-            Icon {
-                visible: unreadCount <= 0
-                anchors.centerIn: parent
-                source: "image://theme/icon-m-page-down"
-            }
+            sourceComponent: Component {
+                Column {
+                    spacing: Theme.paddingMedium
 
-            MouseArea {
-                id: chatUnreadMessagesMouseArea
-                enabled: visible // not sure if it's really needed
-                anchors.fill: parent
-                onClicked: {
-                    // probably not ideal
-                    var lastReadIndex = chatProxyModel.mapRowFromSource(messagesModel.lastReadInboxMessageIndex, -1)
-                    log("Scrolling to the bottom lastReadIndex:", lastReadIndex)
-                    if (lastReadIndex > -1) {
-                        if (chatView.indexAt(chatView.contentX, chatView.contentY) >= lastReadIndex - 2
-                                || chatView.indexAt(chatView.contentX + chatView.contentWidth, chatView.contentY + chatView.contentHeight) >= lastReadIndex - 2)
-                            if (messagesModel.endReached) chatView.scrollToBottom()
-                            else messagesModel.loadEnd(true)
-                        else chatView.scrollToIndex(Math.min(lastReadIndex + 1, chatView.count))
-                    } else
-                        messagesModel.loadEnd()
+                    UnreadFilteredMessagesIconButton {
+                        id: unreadPollVotesButton
+                        icon.source: "image://theme/icon-m-question"
+                        filter: TDLibAPI.SearchMessagesFilterUnreadPollVote
+                        count: unreadPollVoteCount
+                        Connections {
+                            target: tdLibWrapper
+                            onMessageContainsUnreadPollVotesUpdated:
+                                if (chatId === chatPage.chatId)
+                                    unreadPollVotesButton.removeMessage(messageId)
+                        }
+                    }
+
+                    UnreadFilteredMessagesIconButton {
+                        id: unreadReactionsButton
+                        icon.source: "image://theme/icon-m-favorite"
+                        filter: TDLibAPI.SearchMessagesFilterUnreadReaction
+                        count: unreadReactionCount
+                        Connections {
+                            target: tdLibWrapper
+                            onMessageUnreadReactionsUpdated:
+                                if (chatId === chatPage.chatId && !unreadReactions.length)
+                                    unreadPollVotesButton.removeMessage(messageId)
+                        }
+                    }
+
+                    UnreadFilteredMessagesIconButton {
+                        id: unreadMentionsButton
+                        icon.source: Qt.resolvedUrl("../../../images/icon-m-mention.svg")
+                        filter: TDLibAPI.SearchMessagesFilterUnreadMention
+                        count: unreadMentionCount
+                        reversed: true
+                        Connections {
+                            target: tdLibWrapper
+                            onMessageMentionRead:
+                                if (chatId === chatPage.chatId)
+                                    unreadPollVotesButton.removeMessage(messageId)
+                        }
+                    }
+
+                    UnreadMessagesIconButton {
+                        visible: unreadButtonsLoader.haveUnreadMessages
+
+                        Text {
+                            visible: unreadCount > 0
+                            font.pixelSize: Theme.fontSizeMedium
+                            font.bold: true
+                            color: parent.highlighted ? palette.highlightColor : palette.primaryColor
+                            anchors.centerIn: parent
+                            text: Functions.formatUnreadCount(unreadCount)
+                        }
+                        icon {
+                            visible: !unreadCount
+                            source: "image://theme/icon-m-page-down"
+                        }
+
+                        onClicked: {
+                            // probably not ideal
+                            var lastReadIndex = chatProxyModel.mapRowFromSource(messagesModel.lastReadInboxMessageIndex, -1)
+                            log("Scrolling to the bottom lastReadIndex:", lastReadIndex)
+                            if (lastReadIndex > -1) {
+                                if (chatView.indexAt(chatView.contentX, chatView.contentY) >= lastReadIndex - 2
+                                        || chatView.indexAt(chatView.contentX + chatView.contentWidth, chatView.contentY + chatView.contentHeight) >= lastReadIndex - 2)
+                                    if (messagesModel.endReached) chatView.scrollToBottom()
+                                    else messagesModel.loadEnd(true)
+                                else chatView.scrollToIndex(Math.min(lastReadIndex + 1, chatView.count))
+                            } else
+                                messagesModel.loadEnd()
+                        }
+                    }
                 }
             }
         }

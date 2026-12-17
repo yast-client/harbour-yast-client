@@ -54,13 +54,12 @@ AccordionItem {
 
             TextSwitch {
                 width: parent.columnWidth
+                visible: false // TODO: fully remove this later
                 checked: appSettings.delayMessageRead
                 text: qsTr("Delay before marking messages as read")
                 description: qsTr("There will be a slight delay before the messages will be read")
                 automaticCheck: false
-                onClicked: {
-                    appSettings.delayMessageRead = !checked
-                }
+                onClicked: appSettings.delayMessageRead = !checked
             }
 
             TextSwitch {

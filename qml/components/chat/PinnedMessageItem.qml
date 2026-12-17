@@ -14,17 +14,8 @@ Item {
     width: parent.width
     height: visible ? pinnedMessagesView.height : 0
 
-    property int viewBottomModelIndex: chatProxyModel.mapRowFromSource(messagesView.bottomIndex, -1)
-    property var viewCurrentMessageId: messagesView.messagesModel.getMessage(viewBottomModelIndex).id || 0
+    property var viewCurrentMessageId: messagesView.getBottomMessageId()
     signal hide
-
-    Connections {
-        target: messagesView
-        onLoadingChanged:
-            viewBottomModelIndex = Qt.binding(function() {
-                return chatProxyModel.mapRowFromSource(messagesView.bottomIndex, -1)
-            })
-    }
 
     visible: !messagesView.loading && !!pinnedMessagesView.count
 
@@ -245,6 +236,8 @@ Item {
             property var messageData: model.display
 
             // NOTE: Unigram uses getChatMessagePosition from TDLib (doesn't mean this is worse:)
+            // EDIT: no!, this is indeed worse since this doesn't work when loading from a non-0 message id
+            // TODO TODO rework this !!!
             property int reversedTotalPosition: pinnedMessagesModel.totalCount - (pinnedMessagesView.count - index) + 1
 
             MessagePropertiesLoader {
