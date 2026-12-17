@@ -105,8 +105,8 @@ Page {
                 SettingsSession {}
                 SettingsAppearance {}
                 SettingsStorage {}
-                SettingsAdvanced {}
                 SettingsLanguage {}
+                SettingsAdvanced {}
             }
         }
 
