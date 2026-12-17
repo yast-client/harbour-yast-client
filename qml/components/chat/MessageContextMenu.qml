@@ -286,6 +286,30 @@ Loader {
                     onClicked: messageData.editMessage()
                 }
             }
+            MenuItem {
+                visible: !!messageProperties.can_set_fact_check
+                text: message.fact_check ? qsTr("Edit fact check") : qsTr("Add fact check")
+                onClicked: pageStack.push(editFactCheckDialog)
+
+                Component {
+                    id: editFactCheckDialog
+                    Dialog {
+                        canAccept: factCheckField.acceptableInput
+                        onAccepted: tdLibWrapper.setMessageFactCheck(chatId, messageId, {text: factCheckField.text})
+
+                        Column {
+                            anchors.fill: parent
+                            DialogHeader {}
+                            TextField {
+                                id: factCheckField
+                                label: qsTr("Fact check")
+                                acceptableInput: text.length <= tdData.options.fact_check_length_max
+                                text: message.fact_check ? tdLibWrapper.getMarkdownText(message.fact_check.text).text : ''
+                            }
+                        }
+                    }
+                }
+            }
 
             MenuLabel {
                 visible: showMessageDate
