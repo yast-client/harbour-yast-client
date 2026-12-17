@@ -11,6 +11,7 @@ UnreadMessagesIconButton {
     property bool reversed // old to new
 
     visible: count > 0
+    enabled: !!(messageIds && messageIds.length)
 
     property var messageIds
 

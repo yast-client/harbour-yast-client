@@ -325,7 +325,7 @@ Column {
                 tryShowMessageToScrollTo()
 
             chatViewCooldownTimer.restart()
-            chatViewStartupReadTimer.restart()
+            delayedScrollPositionTimer.restart()
 
             /*
             // Double-tap for reactions is currently disabled, let's see if we'll ever need it again
@@ -381,8 +381,13 @@ Column {
         notificationManager.activeChatId = 0
     }
 
-    onLoadingChanged: if (!loading) chatViewStartupReadTimer.restart()
+    onLoadingChanged: if (!loading) delayedScrollPositionTimer.restart()
     onBottomIndexChanged: chatView.handleScrollPositionChanged()
+
+    onUnreadCountChanged: chatView.handleScrollPositionChanged()
+    onUnreadMentionCountChanged: chatView.handleScrollPositionChanged()
+    onUnreadReactionCountChanged: chatView.handleScrollPositionChanged()
+    onUnreadPollVoteCountChanged: chatView.handleScrollPositionChanged()
 
     Timer {
         id: forwardMessagesTimer
@@ -421,12 +426,9 @@ Column {
         id: viewMessageTimer
         // Use a 0 interval timer instead of a regular function so that it will get triggered once everything is initialized
         interval: 0
-        function queueViewMessages() {
-            if (!readable) return
-            restart()
-        }
 
         onTriggered: {
+            if (!readable || loading) return
             log("Viewing messages, last read inbox message ID", messagesModel.lastReadInboxMessageId, "unread count", unreadCount, "from index", topIndex, "to", bottomIndex)
             var messageIds = []
             for (var i = topIndex; i <= bottomIndex; i++) {
@@ -489,7 +491,7 @@ Column {
         }
 
         Timer {
-            id: chatViewStartupReadTimer
+            id: delayedScrollPositionTimer
             interval: 200
             onTriggered: chatView.handleScrollPositionChanged()
         }
@@ -550,18 +552,18 @@ Column {
                 // FIXME this is kinda wrong
                 if (unreadCount || unreadMentionCount || unreadReactionCount || unreadPollVoteCount || containsSponsoredMessages) {
                     if (bottomIndex > -1)
-                        viewMessageTimer.queueViewMessages()
+                        viewMessageTimer.restart()
                 }
                 manuallyScrolledToBottom = chatView.atYEnd
             }
 
             function scrollToIndex(index, mode) {
                 log("Scrolling to index", index, "with mode", mode)
-                if(index > 0 && index < chatView.count) {
+                if (index > 0 && index < chatView.count) {
                     positionViewAtIndex(index, (mode === undefined) ? ListView.Contain : mode)
-                    if(index === chatView.count - 1) {
+                    if (index === chatView.count - 1) {
                         manuallyScrolledToBottom = true
-                        if(!chatView.atYEnd)
+                        if (!chatView.atYEnd)
                             chatView.positionViewAtEnd()
                     }
                 }

@@ -16,6 +16,7 @@ Rectangle {
 
     // not ideal:
     color: Theme.rgba(Theme.highlightBackgroundColor, highlighted ? 1.0 : Theme.highlightBackgroundOpacity)
+    opacity: enabled ? 1.0 : Theme.opacityFaint
     radius: width / 2
 
     Icon {
