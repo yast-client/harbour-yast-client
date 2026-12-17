@@ -235,20 +235,12 @@ ListItem {
                         anchors.centerIn: parent
                         height: unreadTextIconSize
                         width: unreadTextIconSize
-                        source: 'image://theme/icon-s-' + (unreadPollVoteCount > 0 ? 'maybe' : 'favorite')
-                        visible: !!(unreadPollVoteCount || unreadReactionCount) && !unreadMentionCount
-                    }
-
-                    Text {
-                        font {
-                            pixelSize: unreadTextIconSize
-                            bold: true
+                        sourceSize {
+                            width: width
+                            height: height
                         }
-                        color: Theme.primaryColor
-                        anchors.centerIn: parent
-                        visible: unreadMentionCount > 0
-                        opacity: muted ? Theme.opacityHigh : 1.0
-                        text: '@'
+                        source: unreadMentionCount ? Qt.resolvedUrl("../../images/icon-m-mention.svg")
+                                                   : ('image://theme/icon-s-' + (unreadPollVoteCount > 0 ? 'maybe' : 'favorite'))
                     }
                 }
 
