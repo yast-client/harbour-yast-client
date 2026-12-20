@@ -382,7 +382,6 @@ Column {
     }
 
     onLoadingChanged: if (!loading) delayedScrollPositionTimer.restart()
-    onBottomIndexChanged: chatView.handleScrollPositionChanged()
 
     onUnreadCountChanged: chatView.handleScrollPositionChanged()
     onUnreadMentionCountChanged: chatView.handleScrollPositionChanged()
@@ -540,21 +539,23 @@ Column {
             }
 
             function updateTopBottomIndex() {
+                var prevTop = topIndex, prevBottom = bottomIndex
                 topIndex = indexAt(contentX, contentY)
                 // TODO/TBD: should we use the last message if the chat content is too small?
                 bottomIndex = indexAt(contentX, contentY + height - Theme.horizontalPageMargin)
+                return prevTop != topIndex || prevBottom != bottomIndex
             }
 
-            function handleScrollPositionChanged() {
-                log("Current position: ", chatView.contentY)
-                log("Contains sponsored messages?", containsSponsoredMessages)
-                updateTopBottomIndex()
-                // FIXME this is kinda wrong
-                if (unreadCount || unreadMentionCount || unreadReactionCount || unreadPollVoteCount || containsSponsoredMessages) {
-                    if (bottomIndex > -1)
+            function handleScrollPositionChanged(unforce) {
+                var updated = updateTopBottomIndex()
+                manuallyScrolledToBottom = chatView.atYEnd
+                if (!unforce || updated) {
+                    log("Current position: ", chatView.contentY)
+                    log("Contains sponsored messages?", containsSponsoredMessages)
+                    //                      FIXME this is kinda wrong
+                    if (bottomIndex >= 0 && (unreadCount || unreadMentionCount || unreadReactionCount || unreadPollVoteCount || containsSponsoredMessages))
                         viewMessageTimer.restart()
                 }
-                manuallyScrolledToBottom = chatView.atYEnd
             }
 
             function scrollToIndex(index, mode) {
@@ -571,7 +572,7 @@ Column {
 
             onContentYChanged:
                 if (!loading && !chatView.inCooldown) {
-                    updateTopBottomIndex()
+                    handleScrollPositionChanged(true)
 
                     // check for startReached/endReached here so inCooldown won't be true forever
                     if (!messagesModel.startReached && chatView.indexAt(chatView.contentX, chatView.contentY) < 10) {
@@ -589,10 +590,9 @@ Column {
                     }
                 }
 
-            onMovementEnded:
-                handleScrollPositionChanged()
+            onMovementEnded: handleScrollPositionChanged()
 
-            onQuickScrollAnimatingChanged: {
+            onQuickScrollAnimatingChanged:
                 if (!quickScrollAnimating) {
                     handleScrollPositionChanged()
                     if(atYEnd) { // handle some false guesses from quick scroll
@@ -600,7 +600,6 @@ Column {
                         chatView.scrollToIndex(chatView.count - 1)
                     }
                 }
-            }
 
             BoolFilterModel {
                 id: chatProxyModel
