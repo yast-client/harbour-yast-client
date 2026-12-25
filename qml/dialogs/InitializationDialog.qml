@@ -70,7 +70,7 @@ Dialog {
             MenuItem {
                 text: "Debug"
                 visible: DebugLog.enabled
-                onClicked: pageStack.push(Qt.resolvedUrl("../pages/DebugPage.qml"), {overviewPage: pageStack.find(function (page) { return page.objectName === 'overviewPage' })})
+                onClicked: pageStack.push(Qt.resolvedUrl("../pages/DebugPage.qml"))
             }
             MenuItem {
                 text: qsTr("Visit telegram.org", "Visit telegram.org to download an official app for purchasing the Telegram Premium subscription")
