@@ -60,17 +60,20 @@ Page {
 
         PullDownMenu {
             MenuItem {
-                visible: contactSync.canSync
-                onClicked: contactSync.sync()
-                text: qsTr("Sync contacts")
+                text: contactsModel.sortByStatus ? qsTr("Sort by Name") : qsTr("Sort by Last Seen")
+                onClicked: contactsModel.sortByStatus = !contactsModel.sortByStatus
+            }
+            MenuItem {
+                text: qsTr("New Channel")
+                onClicked: pageStack.push(Qt.resolvedUrl("../dialogs/NewGroupChannelDialog.qml"), {channel: true})
+            }
+            MenuItem {
+                text: qsTr("New Group")
+                onClicked: pageStack.push(Qt.resolvedUrl("../dialogs/NewGroupChannelDialog.qml"))
             }
             MenuItem {
                 text: qsTr("Add contact")
                 onClicked: pageStack.push(Qt.resolvedUrl("../dialogs/AddContactDialog.qml"))
-            }
-            MenuItem {
-                text: contactsModel.sortByStatus ? qsTr("Sort by Name") : qsTr("Sort by Last Seen")
-                onClicked: contactsModel.sortByStatus = !contactsModel.sortByStatus
             }
         }
 
@@ -127,6 +130,14 @@ Page {
                 }
                 opacity: loading ? 0 : 1
                 Behavior on opacity { FadeAnimator {} }
+
+                PushUpMenu {
+                    MenuItem {
+                        visible: contactSync.canSync
+                        onClicked: contactSync.sync()
+                        text: qsTr("Sync contacts")
+                    }
+                }
 
                 ViewPlaceholder {
                     y: Theme.paddingLarge

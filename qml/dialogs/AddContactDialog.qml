@@ -6,6 +6,7 @@ import Sailfish.Silica 1.0
 
 Dialog {
     id: dialog
+    orientation: Orientation.All
 
     property Item rootItem
 
@@ -85,7 +86,6 @@ Dialog {
 
             TextField {
                 id: nameField
-                width: parent.width
                 label: qsTr("First name")
                 text: userInfo.first_name
                 acceptableInput: text.length > 0 && text.length <= 64
@@ -96,7 +96,6 @@ Dialog {
 
             TextField {
                 id: lastNameField
-                width: parent.width
                 label: qsTr("Last name")
                 text: userInfo.last_name
                 description: errorHighlight ? qsTr("Last name length must be less than %Ln", '', 64) : ''
@@ -115,7 +114,6 @@ Dialog {
             TextField {
                 id: phoneField
                 visible: !userId
-                width: parent.width
                 label: qsTr("Phone number")
                 text: userInfo.phone_number
                 description: qsTr("Use the international format, e.g. %1").arg("+4912342424242")
@@ -127,7 +125,6 @@ Dialog {
 
             TextArea {
                 id: noteField
-                width: parent.width
                 label: qsTr("Note")
                 property int maxLength: tdData.options.user_note_text_length_max
 

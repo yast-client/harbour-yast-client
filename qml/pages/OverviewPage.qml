@@ -280,6 +280,8 @@ Page {
             var page = findChatPage()
             if (page) page.searchText(text)
         }
+        // TODO: handle failedToAddMembers (when choosing members on creating a group is implemented)
+        onCreatedBasicGroupChatReceived: openChat(chatId)
     }
 
     Binding {
