@@ -24,15 +24,12 @@ AccordionItem {
             property var fullUserInformation: ({})
             property bool uploadingPhoto
 
-            Component.onCompleted:
-                tdLibWrapper.getUserFullInfo(userInformation.id)
+            Component.onCompleted: tdLibWrapper.getUserFullInfo(tdData.myUserId)
 
             Connections {
                 target: tdLibWrapper
-                onUserFullInfoReceived:
-                    accordionContent.fullUserInformation = userFullInfo
-                onUserFullInfoUpdated:
-                    accordionContent.fullUserInformation = userFullInfo
+                onUserFullInfoReceived: if (userId == tdData.myUserId) accordionContent.fullUserInformation = userFullInfo
+                onUserFullInfoUpdated: if (userId == tdData.myUserId) accordionContent.fullUserInformation = userFullInfo
                 onOkReceived:
                     if (extra === "setProfilePhoto")
                         uploadingPhoto = false
