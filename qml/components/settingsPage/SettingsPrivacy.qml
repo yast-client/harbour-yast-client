@@ -251,7 +251,11 @@ AccordionItem {
             }
 
             Button {
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors {
+                    topMargin: Theme.paddingMedium
+                    bottomMargin: Theme.paddingMedium
+                    horizontalCenter: parent.horizontalCenter
+                }
                 text: qsTr("Clear payment and shipping info")
                 onClicked: pageStack.push(Qt.resolvedUrl("../../dialogs/ClearPaymentInfoDialog.qml"))
             }
@@ -274,6 +278,39 @@ AccordionItem {
                 checked: appSettings.secretLinkPreviews
                 automaticCheck: false
                 onClicked: appSettings.secretLinkPreviews = !checked
+            }
+
+            SectionHeader { text: qsTr("Delete my account") }
+
+            ComboBox {
+                id: accountTtlComboBox
+                label: qsTr("If away for", "Delete my account")
+                description: qsTr("If you don't come online at least once within this period, your account will be deleted along with all groups, messages and contacts.")
+                property int days
+                readonly property int monthCount: Math.floor(days / 30)
+
+                value: days ? qsTr("%Ln month(s)", '', monthCount) : qsTr("Loading…")
+                onMonthCountChanged: // For some reason, a binding doesn't work here
+                    currentIndex = accountTtlRepeater.model.indexOf(monthCount)
+                menu: ContextMenu {
+                    Repeater {
+                        id: accountTtlRepeater
+                        model: [1, 3, 6, 12, 18, 24] // months
+                        MenuItem {
+                            text: qsTr("%Ln month(s)", '', modelData)
+                            onClicked: {
+                                accountTtlComboBox.days = modelData * 30
+                                tdLibWrapper.setAccountTtl(accountTtlComboBox.days)
+                            }
+                        }
+                    }
+                }
+
+                Connections {
+                    target: tdLibWrapper
+                    onAccountTtlReceived: accountTtlComboBox.days = days
+                }
+                Component.onCompleted: tdLibWrapper.getAccountTtl()
             }
         }
     }
