@@ -5,31 +5,28 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 
-
 Column {
     SectionHeader {
         text: qsTr("Slow Mode")
     }
 
     Slider {
-        width: parent.width + Theme.horizontalPageMargin * 2
         x: -Theme.horizontalPageMargin
-        property var presetValues: [0, 10, 30, 60, 300, 900, 3600]
+        width: parent.width - 2*x
+        property var presetValues: [0, 5, 10, 30, 60, 300, 900, 3600]
         property int realValue: chatInformationPage.groupFullInformation.slow_mode_delay
         property int realValueIndex: presetValues.indexOf(realValue) > -1 ? presetValues.indexOf(realValue) : 0
         value: realValueIndex
         minimumValue: 0
         maximumValue: presetValues.length - 1
         stepSize: 1
-        valueText: value === 0 ? qsTr("Off") : Format.formatDuration(presetValues[value], presetValues[value] < 3600 ? Formatter.DurationShort : Formatter.DurationLong);
-        onPressedChanged: {
-            if(!pressed && value !== realValueIndex) {
-                tdLibWrapper.setChatSlowModeDelay(chatInformationPage.chatInformation.id, presetValues[value]);
-            }
-        }
+        valueText: value === 0 ? qsTr("Off") : Format.formatDuration(presetValues[value], presetValues[value] < 3600 ? Formatter.DurationShort : Formatter.DurationLong)
+        onPressedChanged:
+            if (!pressed && value !== realValueIndex)
+                tdLibWrapper.setChatSlowModeDelay(chatInformationPage.chatInformation.id, presetValues[value])
     }
     Label {
-        text: qsTr("Set how long every chat member has to wait between Messages")
+        text: qsTr("Choose how long each member must wait before sending their next message.")
         width: parent.width - Theme.horizontalPageMargin * 2
         x: Theme.horizontalPageMargin
         font.pixelSize: Theme.fontSizeSmall
