@@ -28,8 +28,7 @@ AccordionItem {
 
             Connections {
                 target: tdLibWrapper
-                onUserFullInfoReceived: if (userId == tdData.myUserId) accordionContent.fullUserInformation = userFullInfo
-                onUserFullInfoUpdated: if (userId == tdData.myUserId) accordionContent.fullUserInformation = userFullInfo
+                onUserFullInfoReceivedUpdated: if (userId == tdData.myUserId) accordionContent.fullUserInformation = userFullInfo
                 onOkReceived:
                     if (extra === "setProfilePhoto")
                         uploadingPhoto = false

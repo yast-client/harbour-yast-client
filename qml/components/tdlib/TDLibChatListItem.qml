@@ -94,25 +94,6 @@ PhotoTextsListItem {
     Component.onCompleted: detectChatType()
     onChatInformationChanged: detectChatType()
 
-    function handleUserFullInfo(userId, userFullInfo) {
-        if (showFullInfo && (isPrivateChat || isSecret) && userId === chatItem.userId)
-            tertiaryText.text = Emoji.emojify(utilities.enhanceMessageText(userFullInfo.bio), tertiaryText.font.pixelSize)
-    }
-
-    function handleBasicGroupFullInfo(groupId, groupFullInfo) {
-        if (showFullInfo && isBasicGroup && groupId === chatInformation.type.basic_group_id) {
-            secondaryText.text = qsTr("%1 members", "", groupFullInfo.members.length).arg(Number(groupFullInfo.members.length).toLocaleString(Qt.locale(), "f", 0))
-            tertiaryText.text = Emoji.emojify(groupFullInfo.description, tertiaryText.font.pixelSize)
-        }
-    }
-
-    function handleSupergroupFullInfo(groupId, groupFullInfo) {
-        if (showFullInfo && isSupergroup && groupId === chatInformation.type.supergroup_id) {
-            secondaryText.text = Functions.getGroupStatusText(groupFullInfo.member_count, relatedInformation.is_channel, 0, true)
-            tertiaryText.text = Emoji.emojify(groupFullInfo.description, tertiaryText.font.pixelSize)
-        }
-    }
-
     Connections {
         target: tdData
         onChatRolesUpdated:
@@ -138,14 +119,19 @@ PhotoTextsListItem {
     Connections {
         target: tdLibWrapper
 
-        onUserFullInfoUpdated: handleUserFullInfo(userId, userFullInfo)
-        onUserFullInfoReceived: handleUserFullInfo(userId, userFullInfo)
-
-        onBasicGroupFullInfoUpdated: handleBasicGroupFullInfo(groupId, groupFullInfo)
-        onBasicGroupFullInfoReceived: handleBasicGroupFullInfo(groupId, groupFullInfo)
-
-        onSupergroupFullInfoUpdated: handleSupergroupFullInfo(groupId, groupFullInfo)
-        onSupergroupFullInfoReceived: handleSupergroupFullInfo(groupId, groupFullInfo)
+        onUserFullInfoReceivedUpdated:
+            if (showFullInfo && (isPrivateChat || isSecret) && userId === chatItem.userId)
+                tertiaryText.text = Emoji.emojify(utilities.enhanceMessageText(userFullInfo.bio), tertiaryText.font.pixelSize)
+        onBasicGroupFullInfoReceivedUpdated:
+            if (showFullInfo && isBasicGroup && groupId === chatInformation.type.basic_group_id) {
+                secondaryText.text = qsTr("%1 members", "", groupFullInfo.members.length).arg(Number(groupFullInfo.members.length).toLocaleString(Qt.locale(), "f", 0))
+                tertiaryText.text = Emoji.emojify(groupFullInfo.description, tertiaryText.font.pixelSize)
+            }
+        onSupergroupFullInfoReceivedUpdated:
+            if (showFullInfo && isSupergroup && groupId === chatInformation.type.supergroup_id) {
+                secondaryText.text = Functions.getGroupStatusText(groupFullInfo.member_count, relatedInformation.is_channel, 0, true)
+                tertiaryText.text = Emoji.emojify(groupFullInfo.description, tertiaryText.font.pixelSize)
+            }
     }
 
     pictureThumbnail {

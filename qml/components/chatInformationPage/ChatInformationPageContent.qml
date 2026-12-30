@@ -45,34 +45,6 @@ SilicaFlickable {
             groupsInCommonList.append({chatId: chatIds[i]})
     }
 
-    function handleBasicGroupFullInfo(groupFullInfo, groupId) {
-        if (!chatInformationPage.isBasicGroup || chatInformationPage.groupInformation.id !== groupId)
-            return
-        chatInformationPage.groupFullInformation = groupFullInfo
-        fullInfoReady = true
-        handleGroupMembers(groupFullInfo.members)
-        if (groupFullInfo.members) {
-            chatInformationPage.groupInformation.member_count = groupFullInformation.members.length
-            chatInformationPage.groupInformationChanged()
-        }
-    }
-
-    function handleSupergroupFullInfo(groupId, groupFullInfo, updated) {
-        Debug.log(updated ? "onSupergroupFullInfoUpdated" : "onSupergroupFullInfoReceived",
-                  isSupergroup, groupInformation ? groupInformation.id : '', groupId)
-        if (isSupergroup && groupInformation.id === groupId) {
-            chatInformationPage.groupFullInformation = groupFullInfo
-            fullInfoReady = true
-        }
-    }
-
-    function handleUserFullInfo(userId, info) {
-        if (chatInformationPage.isPrivateOrSecretChat && userId === chatInformationPage.userInformation.id) {
-            userFullInformation = info
-            fullInfoReady = true
-        }
-    }
-
     Connections {
         target: chatInformationPage
         onCommunityIdChanged: communityInfo = tdData.getCommunity(communityId)
@@ -85,13 +57,27 @@ SilicaFlickable {
             if (chatInformationPage.isGroup && chatInformationPage.chatInformation.id === chatId)
                 chatInformationPage.chatOnlineMemberCount = onlineMemberCount
 
-        onUserFullInfoReceived: handleUserFullInfo(userId, userFullInfo)
-        onUserFullInfoUpdated: handleUserFullInfo(userId, userFullInfo)
-
-        onSupergroupFullInfoReceived: handleSupergroupFullInfo(groupId, groupFullInfo, false)
-        onSupergroupFullInfoUpdated: handleSupergroupFullInfo(groupId, groupFullInfo, true)
-        onBasicGroupFullInfoReceived: handleBasicGroupFullInfo(groupFullInfo, groupId)
-        onBasicGroupFullInfoUpdated: handleBasicGroupFullInfo(groupFullInfo, groupId)
+        onUserFullInfoReceivedUpdated:
+            if (chatInformationPage.isPrivateOrSecretChat && userId === chatInformationPage.userInformation.id) {
+                userFullInformation = userFullInfo
+                fullInfoReady = true
+            }
+        onBasicGroupFullInfoReceivedUpdated:
+            if (chatInformationPage.isBasicGroup && groupInformation.id === groupId) {
+                chatInformationPage.groupFullInformation = groupFullInfo
+                fullInfoReady = true
+                handleGroupMembers(groupFullInfo.members)
+                if (groupFullInfo.members) {
+                    chatInformationPage.groupInformation.member_count = groupFullInformation.members.length
+                    chatInformationPage.groupInformationChanged()
+                }
+            }
+        onSupergroupFullInfoReceivedUpdated:
+            if (isSupergroup && groupInformation.id === groupId) {
+                Debug.log("Supergroup full info updated", groupId)
+                chatInformationPage.groupFullInformation = groupFullInfo
+                fullInfoReady = true
+            }
     }
 
     Connections {

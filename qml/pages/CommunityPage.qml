@@ -23,10 +23,7 @@ Page {
     }
     Connections {
         target: tdLibWrapper
-        onCommunityFullInfoReceived:
-            if (page.communityId == communityId)
-                page.communityFullInfo = communityFullInfo
-        onCommunityFullInfoUpdated:
+        onCommunityFullInfoReceivedUpdated:
             if (page.communityId == communityId)
                 page.communityFullInfo = communityFullInfo
     }

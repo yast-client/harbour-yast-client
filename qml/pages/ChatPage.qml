@@ -186,8 +186,7 @@ Page {
         if (!earlyInitialized && (status == PageStatus.Activating || status == PageStatus.Active)) {
             earlyInitialized = true
 
-            if ((isPrivateChat || isSecretChat) && chatPartnerInformation.type["@type"] === "userTypeBot")
-                tdLibWrapper.getUserFullInfo(chatId)
+            if (isBot) tdLibWrapper.getUserFullInfo(chatId)
             tdLibWrapper.toggleChatIsMarkedAsUnread(chatId, false)
 
             if (messagesView) messagesView.prepareView()
@@ -236,11 +235,8 @@ Page {
             if (url.length > 0)
                 tdLibWrapper.getInternalLinkType(url, false, useLinkPreviews)
         }
-        onUserFullInfoReceived:
-            if ((isPrivateChat || isSecretChat) && userId === chatId)
-                chatPage.botInformation = userFullInfo.bot_info
-        onUserFullInfoUpdated:
-            if ((isPrivateChat || isSecretChat) && userId === chatId)
+        onUserFullInfoReceivedUpdated:
+            if (isBot && userId === chatId)
                 chatPage.botInformation = userFullInfo.bot_info
     }
 
