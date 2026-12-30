@@ -141,7 +141,7 @@ Page {
 
             options = options || {}
             options.chatId = chatId
-            pageStack.push(Qt.resolvedUrl("../pages/ChatPage.qml"), options, doPop ? PageStackAction.Immediate : PageStackAction.Animated)
+            pageStack.push(Qt.resolvedUrl("ChatPage.qml"), options, doPop ? PageStackAction.Immediate : PageStackAction.Animated)
             return true
         }
         return false
@@ -178,9 +178,20 @@ Page {
         target: tdLibWrapper
         onAuthorizationStateChanged:
             handleAuthorizationState()
-        onChatReceived:
-            if (extra && extra === 'openDirectly' || extra.openDirectly)
+        onChatReceived: {
+            if (!extra) return
+            if (extra === 'openDirectly' || extra.openDirectly)
                 openChat(chat.id, extra.options, extra.doPop)
+            else if (extra.supergroupUpgradedFromChatId) {
+                Debug.log("[OverviewPage] Group", extra.supergroupUpgradedFromChatId, "updated to supergroup", chat.id)
+                pageStack.completeAnimation()
+                pageStack.replace(Qt.resolvedUrl("ChatPage.qml"), {chatId: chat.id})
+
+                if (extra.slowModeDelay)
+                    tdLibWrapper.setChatSlowModeDelay(chat.id, extra.slowModeDelay)
+                // TODO other stuff
+            }
+        }
         onCopyToDownloadsSuccessful:
             appNotification.show(qsTr("Download of %1 successful.", "in-app notification text").arg(fileName),
                                  function() { Qt.openUrlExternally(filePath) },

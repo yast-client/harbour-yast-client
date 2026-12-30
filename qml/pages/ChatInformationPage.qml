@@ -65,6 +65,8 @@ Page {
     readonly property double communityId: (isPrivateOrSecretChat ? userFullInformation : groupFullInformation).community_id || 0
     property var communityInfo
 
+    property var upgradeToSupergroupInfo: ({})
+
     ChatManagerLoader {
         id: chatManagerLoader
     }
@@ -82,10 +84,16 @@ Page {
     onStatusChanged: {
         switch (status) {
         case PageStatus.Activating:
-            Debug.log("activating Loader")
+            Debug.log("[ChatInformationPage] activating Loader")
             mainContentLoader.active = true
             break
-        case PageStatus.Active:
+        case PageStatus.Inactive:
+            if (upgradeToSupergroupInfo && upgradeToSupergroupInfo.slowModeDelay) {
+                Debug.log("[ChatInformationPage] Upgrading basic group to supergroup", chatId, JSON.stringify(upgradeToSupergroupInfo))
+                upgradeToSupergroupInfo.supergroupUpgradedFromChatId = chatId
+                tdLibWrapper.upgradeBasicGroupChatToSupergroupChat(chatId, upgradeToSupergroupInfo)
+                upgradeToSupergroupInfo = {}
+            }
             break
         }
     }

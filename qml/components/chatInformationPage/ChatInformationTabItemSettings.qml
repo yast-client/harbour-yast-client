@@ -78,6 +78,13 @@ ChatInformationTabItemBase {
             }
 
             AnimatedLoader {
+                width: parent.width
+                show: (isGroupCreator || (isSupergroup && groupInformation.status.can_restrict_members)) && !isChannel && !groupInformation.is_broadcast_group
+                asynchronous: true
+                source: Qt.resolvedUrl("EditSuperGroupSlowModeColumn.qml")
+            }
+
+            AnimatedLoader {
                 id: convertToBroadcastGroupLoader
                 width: parent.width
                 show: chatManager.conversionToBroadcastGroupSuggested
@@ -154,15 +161,6 @@ ChatInformationTabItemBase {
                         }
                     }
                 }
-            }
-
-            AnimatedLoader {
-                width: parent.width
-                show: chatInformationPage.isSupergroup && chatInformationPage.groupInformation
-                        && (chatInformationPage.groupInformation.status.can_restrict_members
-                            || chatInformationPage.isGroupCreator)
-                asynchronous: true
-                source: Qt.resolvedUrl("EditSuperGroupSlowModeColumn.qml")
             }
         }
     }

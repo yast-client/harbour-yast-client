@@ -14,16 +14,21 @@ Column {
         x: -Theme.horizontalPageMargin
         width: parent.width - 2*x
         property var presetValues: [0, 5, 10, 30, 60, 300, 900, 3600]
-        property int realValue: chatInformationPage.groupFullInformation.slow_mode_delay
+        property int realValue: isBasicGroup ? 0 : groupFullInformation.slow_mode_delay
         property int realValueIndex: presetValues.indexOf(realValue) > -1 ? presetValues.indexOf(realValue) : 0
         value: realValueIndex
+        onRealValueIndexChanged: if (!pressed) value = realValueIndex
         minimumValue: 0
         maximumValue: presetValues.length - 1
         stepSize: 1
         valueText: value === 0 ? qsTr("Off") : Format.formatDuration(presetValues[value], presetValues[value] < 3600 ? Formatter.DurationShort : Formatter.DurationLong)
         onPressedChanged:
-            if (!pressed && value !== realValueIndex)
-                tdLibWrapper.setChatSlowModeDelay(chatInformationPage.chatInformation.id, presetValues[value])
+            if (!pressed) {
+                if (isBasicGroup)
+                    upgradeToSupergroupInfo.slowModeDelay = presetValues[value]
+                else if (value !== realValueIndex)
+                    tdLibWrapper.setChatSlowModeDelay(chatInformationPage.chatInformation.id, presetValues[value])
+            }
     }
     Label {
         text: qsTr("Choose how long each member must wait before sending their next message.")
