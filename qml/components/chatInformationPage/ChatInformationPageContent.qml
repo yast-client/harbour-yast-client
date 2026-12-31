@@ -560,7 +560,7 @@ SilicaFlickable {
             }
 
             NotificationsSwitch {
-                visible: !isSavedMessages
+                visible: !isSavedMessages && chatId !== tdData.options.telegram_service_notifications_chat_id
                 chatId: chatInformation.id
                 settings: chatInformation.notification_settings
             }

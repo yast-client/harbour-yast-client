@@ -135,7 +135,7 @@ MessageableListItem {
                 }
 
                 MenuItem {
-                    visible: chat_id != tdData.myUserId
+                    visible: !isSavedMessages && chatId !== tdData.options.telegram_service_notifications_chat_id
                     onClicked:
                         if (tdData.chatIsMuted(chat_id, notification_settings))
                             Functions.setChatIsMuted(chat_id, notification_settings, false)

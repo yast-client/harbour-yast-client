@@ -325,7 +325,7 @@ Page {
             }
 
             MenuItem {
-                visible: ((isPrivateChat || isSecretChat) && !isSavedMessages) || chatPage.userIsMember
+                visible: ((isPrivateChat || isSecretChat) && !isSavedMessages && chatId !== tdData.options.telegram_service_notifications_chat_id) || chatPage.userIsMember
                 text: Functions.getMuteButtonTitle(tdData.chatIsMuted(chatId, chatInformation.notification_settings), chatInformation.notification_settings, highlighted)
                 onClicked: Functions.toggleChatIsMuted(chatId, chatInformation.notification_settings)
             }
