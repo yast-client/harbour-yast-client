@@ -10,11 +10,11 @@ AccordionItem {
     name: "storage"
     title: qsTr("Data and Storage")
     Component {
-        ResponsiveGrid {
+        Column {
+            spacing: Theme.paddingMedium
             bottomPadding: Theme.paddingMedium
 
             TextSwitch {
-                width: parent.columnWidth
                 checked: yaqtSettings.storageOptimizer
                 text: qsTr("Enable storage optimizer")
                 automaticCheck: false
@@ -23,10 +23,9 @@ AccordionItem {
 
             Loader {
                 id: statisticsLoader
-                width: parent.columnWidth
+                width: parent.width
                 property var statistics
-                property var fullStatistics
-                sourceComponent: statistics || fullStatistics ? loadedComponent : loadingComponent
+                sourceComponent: statistics ? loadedComponent : loadingComponent
                 height: item ? item.height : 0
 
                 Component {
@@ -34,18 +33,41 @@ AccordionItem {
                     Column {
                         width: parent.width
                         height: childrenRect.height
-                        spacing: Theme.paddingLarge
+                        spacing: Theme.paddingMedium
 
                         Label {
                             x: Theme.horizontalPageMargin
-                            width: parent.width-2*x
-                            text: qsTr("<b>%Ln</b> files, totalling <b>%1</b>", '', statisticsLoader.fullStatistics ? statisticsLoader.fullStatistics.count : statisticsLoader.statistics.file_count)
-                                  .arg(Format.formatFileSize(statisticsLoader.fullStatistics ? statisticsLoader.fullStatistics.count : statisticsLoader.statistics.files_size))
-                                  + '<br>' + qsTr("Local database size: <b>%1</b>").arg(Format.formatFileSize(statisticsLoader.statistics.database_size))
-                                  + '<br>' + qsTr("TDLib log size: <b>%1</b>").arg(Format.formatFileSize(statisticsLoader.statistics.log_size))
-                                  + '<br>' + qsTr("TDLib language pack database size: <b>%1</b>").arg(Format.formatFileSize(statisticsLoader.statistics.language_pack_database_size))
+                            width: parent.width - 2*x
+                            text: {
+                                var percentage = utilities.getStorageUsagePercentage(statistics.files_size)
+                                return percentage ? qsTr("Telegram uses %1 of your device storage.", "percentage").arg(percentage) : qsTr("Telegram uses less than 0.1% of your device storage.")
+                            }
+                            color: Theme.secondaryHighlightColor
+                            font.pixelSize: Theme.fontSizeSmall
                             wrapMode: Text.Wrap
                         }
+
+                        Column {
+                            width: parent.width
+                            DetailItem {
+                                label: qsTr("Media & Files")
+                                value: Format.formatFileSize(statistics.files_size)
+                            }
+                            DetailItem {
+                                label: qsTr("Local database size")
+                                value: Format.formatFileSize(statistics.database_size)
+                            }
+                            DetailItem {
+                                label: qsTr("TDLib log size")
+                                value: Format.formatFileSize(statistics.log_size)
+                            }
+                            DetailItem {
+                                visible: false // TODO
+                                label: qsTr("Language pack database size")
+                                value: Format.formatFileSize(statistics.language_pack_database_size)
+                            }
+                        }
+
                         ButtonLayout {
                             Button {
                                 text: qsTr("Optimize storage")
@@ -59,10 +81,10 @@ AccordionItem {
                         }
                         Label {
                             x: Theme.horizontalPageMargin
-                            width: parent.width-2*x
-                            font.pixelSize: Theme.fontSizeSmall
+                            width: parent.width - 2*x
                             text: qsTr("Clearing all cache is not recommended, unless issues occur.")
-                            color: Theme.secondaryColor
+                            color: Theme.secondaryHighlightColor
+                            font.pixelSize: Theme.fontSizeSmall
                             wrapMode: Text.Wrap
                         }
                     }
@@ -76,13 +98,15 @@ AccordionItem {
                         running: true
                         size: BusyIndicatorSize.Medium
                         anchors.horizontalCenter: parent ? parent.horizontalCenter : null
+                        Component.onCompleted: qsTr("Calculating cache size…") // just in case
                     }
                 }
 
                 Connections {
                     target: tdLibWrapper
                     onStorageStatisticsFastReceived: statisticsLoader.statistics = statistics
-                    onStorageStatisticsReceived: statisticsLoader.fullStatistics = statistics // After cache is cleared
+                    // After cache is cleared
+                    onStorageStatisticsReceived: tdLibWrapper.getStorageStatisticsFast() //statisticsLoader.fullStatistics = statistics
                 }
                 Component.onCompleted: tdLibWrapper.getStorageStatisticsFast()
             }
