@@ -299,7 +299,7 @@ Column {
                 }
             }
             IconButton {
-                visible: !(chatPage.isPrivateChat || chatPage.isSecretChat) && chatPage.hasSendPrivilege("can_send_polls")
+                visible: ((!chatPage.isPrivateChat && !chatPage.isSecretChat) || isSavedMessages) && chatPage.hasSendPrivilege("can_send_polls")
                 icon.source: "image://theme/icon-m-question"
                 onClicked: {
                     pageStack.push(Qt.resolvedUrl("../../dialogs/NewPollDialog.qml"), {
