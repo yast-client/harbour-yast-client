@@ -336,12 +336,25 @@ function getWordBoundaries(text, cursorPosition) {
     return wordBoundaries
 }
 
+function statusIsMember(status) {
+    switch (status['@type']) {
+    case 'chatMemberStatusMember':
+    case 'chatMemberStatusAdministrator':
+        return true
+    case 'chatMemberStatusCreator':
+    case 'chatMemberStatusRestricted':
+        return status.is_member
+    default:
+        return false
+    }
+}
+
 function hasGroupPermission(memberPermission, adminPermission, chatPermissions, groupInfo) {
     if (!groupInfo || !groupInfo.status) return false
 
     switch (groupInfo.status['@type']) {
     case 'chatMemberStatusCreator':
-        return true
+        return groupInfo.status.is_member
     case 'chatMemberStatusAdministrator':
         return adminPermission ? groupInfo.status.rights[adminPermission] : true
     case 'chatMemberStatusMember':
@@ -351,4 +364,27 @@ function hasGroupPermission(memberPermission, adminPermission, chatPermissions, 
     default:
         return false
     }
+}
+
+function hasGroupPermissions(checker, chatPermissions, groupInfo) {
+    if (!groupInfo || !groupInfo.status) return false
+
+    var restricted
+    switch (groupInfo.status['@type']) {
+    case 'chatMemberStatusCreator':
+        return groupInfo.status.is_member
+    case 'chatMemberStatusAdministrator':
+        return true
+    case 'chatMemberStatusMember':
+        break
+    case 'chatMemberStatusRestricted':
+        if (!groupInfo.status.is_member) return false
+        restricted = groupInfo.status.restricted
+        break
+    default:
+        return false
+    }
+
+    function hasPerm(perm) { return chatPermissions[perm] && (!restricted || restricted[perm]) }
+    return checker(hasPerm)
 }

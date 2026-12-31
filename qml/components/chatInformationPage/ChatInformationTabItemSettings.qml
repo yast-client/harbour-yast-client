@@ -55,7 +55,7 @@ ChatInformationTabItemBase {
 
             AnimatedLoader {
                 width: parent.width
-                show: chatInformationPage.isSupergroup && !chatInformation.hasActiveUsername && !isChannel && !groupInformation.has_linked_chat
+                show: isSupergroup && !chatInformation.hasActiveUsername && !isChannel && !groupInformation.has_linked_chat
                         && (groupInformation.status.can_change_info || isGroupCreator)
                 sourceComponent: Component {
                     Column {

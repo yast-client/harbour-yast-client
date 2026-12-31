@@ -25,6 +25,7 @@ Column {
     property bool showPinnedMessage: !experimentalSettings.disablePinnedMessages && readable
     property bool preloaded: !readable
     property bool canJumpToMessage: !readable
+    property bool canSendMessages: chatPage.canSendMessages
 
     property bool forceViewPlaceholder
 
@@ -66,64 +67,8 @@ Column {
         Debug.log.apply(console, a)
     }
 
-    function sendMessage() {
-        // TODO: in other places where we use TDLibWrapper send message functions, correctly specify topic ID
-
-        newMessageTextField.commitIfNeeded()
-
-        if (newMessageColumn.editMessageId !== "0")
-            (newMessageColumn.editIsCaption ? tdLibWrapper.editMessageCaption : tdLibWrapper.editMessageText)
-                    (chatId, newMessageColumn.editMessageId, newMessageTextField.text)
-        else {
-            if (attachmentPreviewRow.visible) {
-                function sendFile(contentType, content) {
-                    content['@type'] = contentType
-                    content.caption = {text: newMessageTextField.text}
-
-                    tdLibWrapper.sendMessage(chatId, newMessageColumn.replyToMessageId, topicId, content)
-                }
-
-                if (attachmentPreviewRow.isLocation)
-                    tdLibWrapper.sendLocationMessage(chatId, attachmentPreviewRow.locationData.latitude, attachmentPreviewRow.locationData.longitude, attachmentPreviewRow.locationData.horizontalAccuracy, newMessageColumn.replyToMessageId, topicId)
-                else if (attachmentPreviewRow.isVoiceNote)
-                    sendFile('inputMessageVoiceNote', {voice_note: {
-                        voice_note: tdLibWrapper.getInputFileLocal(voiceNoteRecorder.voiceNotePath),
-                        duration: voiceNoteRecorder.voiceNoteDuration
-                    }})
-                else {
-                    var inputFile = tdLibWrapper.getInputFileLocal(attachmentPreviewRow.fileProperties.filePath)
-
-                    if (attachmentPreviewRow.isPicture)
-                        sendFile('inputMessagePhoto', {
-                            photo: {'@type': 'inputPhoto', photo: inputFile}
-                        })
-                    else if (attachmentPreviewRow.isVideo)
-                        sendFile('inputMessageVideo', {
-                            video: {'@type': 'inputVideo', video: inputFile}
-                        })
-                    else if (attachmentPreviewRow.isDocument)
-                        sendFile('inputMessageDocument', {
-                            document: {'@type': 'inputDocument', document: inputFile}
-                        })
-                }
-
-                messagesView.clearAttachmentPreviewRow()
-            } else if (chatPage.hasSendPrivilege('can_send_other_messages') && tdData.isDiceEmoji(newMessageTextField.text))
-                tdLibWrapper.sendDiceMessage(chatId, newMessageTextField.text, newMessageColumn.replyToMessageId, topicId, true)
-            else
-                tdLibWrapper.sendTextMessage(chatId, newMessageTextField.text, newMessageColumn.replyToMessageId, topicId, true)
-
-            if (appSettings.focusTextAreaAfterSend)
-                lostFocusTimer.start()
-        }
-        newMessageInReplyToRow.inReplyToMessage = null
-        newMessageColumn.editMessageId = "0"
-        newMessageColumn.editIsCaption = false
-        utilities.stopGeoLocationUpdates()
-    }
-
     function setMessageText(text, doSend) {
-        if(doSend)
+        if (doSend)
             tdLibWrapper.sendTextMessage(chatId, text, 0, topicId)
         else {
             newMessageTextField.text = text
@@ -373,7 +318,7 @@ Column {
     }
 
     Component.onDestruction: {
-        if (chatPage.canSendMessages && !chatPage.isDeletedUser)
+        if (canSendMessages)
             tdLibWrapper.setChatDraftMessage(chatId, messagesView.newMessageColumn.replyToMessageId, newMessageTextField.text, topicId)
         chatActionTimer.stop()
         utilities.stopGeoLocationUpdates()
@@ -974,7 +919,7 @@ Column {
 
     NewMessageColumn {
         id: newMessageColumn
-        show: !messagesView.isSelecting && chatPage.canSendMessages
+        show: !messagesView.isSelecting && canSendMessages
         allowedOrientations: chatPage.allowedOrientations
     }
 

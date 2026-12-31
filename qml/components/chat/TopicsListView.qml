@@ -192,7 +192,8 @@ Item {
                         forumTopicName: topicMessagesModel.name
                         messageSource: TDLibAPI.MessageSourceForumTopicHistory
                         messageableInformation: forumTopicData
-                        showPinnedMessage: false
+                        showPinnedMessage: false // TODO
+                        canSendMessages: chatPage.canSendMessages && !forumTopicData.is_closed
 
                         ForumTopicMessagesModel {
                             id: topicMessagesModel

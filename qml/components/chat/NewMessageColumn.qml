@@ -76,6 +76,75 @@ Column {
             knownUsersRepeater.model = undefined
     }
 
+    function sendMessage() {
+        // TODO: in other places where we use TDLibWrapper send message functions, correctly specify topic ID
+
+        if (slowModeExpiresIn) { // TODO: show same message for stickers etc
+            appNotification.show(qsTr("Slow Mode is active. You can send your next message in %1.").arg(Format.formatDuration(slowModeExpiresIn)))
+            return
+        }
+        if (!attachmentPreviewRow.attachmentSelected && !canSendBasicMessages) {
+            appNotification.show(qsTr("Sending text messages isn't allowed in this group."))
+            return
+        }
+
+        newMessageTextField.commitIfNeeded()
+
+        if (editMessageId !== "0")
+            (editIsCaption ? tdLibWrapper.editMessageCaption : tdLibWrapper.editMessageText)
+                    (chatId, editMessageId, newMessageTextField.text)
+        else {
+            if (attachmentPreviewRow.visible) {
+                function sendFile(contentType, content) {
+                    content['@type'] = contentType
+                    content.caption = {text: newMessageTextField.text}
+
+                    tdLibWrapper.sendMessage(chatId, replyToMessageId, topicId, content)
+                }
+
+                if (attachmentPreviewRow.isLocation)
+                    tdLibWrapper.sendLocationMessage(chatId, attachmentPreviewRow.locationData.latitude, attachmentPreviewRow.locationData.longitude, attachmentPreviewRow.locationData.horizontalAccuracy, newMessageColumn.replyToMessageId, topicId)
+                else if (attachmentPreviewRow.isVoiceNote)
+                    sendFile('inputMessageVoiceNote', {voice_note: {
+                        voice_note: tdLibWrapper.getInputFileLocal(voiceNoteRecorder.voiceNotePath),
+                        duration: voiceNoteRecorder.voiceNoteDuration
+                    }})
+                else {
+                    var inputFile = tdLibWrapper.getInputFileLocal(attachmentPreviewRow.fileProperties.filePath)
+
+                    if (attachmentPreviewRow.isPicture)
+                        sendFile('inputMessagePhoto', {
+                            photo: {'@type': 'inputPhoto', photo: inputFile}
+                        })
+                    else if (attachmentPreviewRow.isVideo)
+                        sendFile('inputMessageVideo', {
+                            video: {'@type': 'inputVideo', video: inputFile}
+                        })
+                    else if (attachmentPreviewRow.isDocument)
+                        sendFile('inputMessageDocument', {
+                            document: {'@type': 'inputDocument', document: inputFile}
+                        })
+                }
+
+                messagesView.clearAttachmentPreviewRow()
+            } else if (chatPage.hasSendPrivilege('can_send_other_messages') && tdData.isDiceEmoji(newMessageTextField.text))
+                tdLibWrapper.sendDiceMessage(chatId, newMessageTextField.text, replyToMessageId, topicId, true)
+            else
+                tdLibWrapper.sendTextMessage(chatId, newMessageTextField.text, replyToMessageId, topicId, true)
+
+            if (appSettings.focusTextAreaAfterSend)
+                lostFocusTimer.start()
+        }
+        newMessageInReplyToRow.inReplyToMessage = null
+        editMessageId = "0"
+        editIsCaption = false
+        utilities.stopGeoLocationUpdates()
+
+        newMessageTextField.text = ''
+        if (!appSettings.focusTextAreaAfterSend)
+            newMessageTextField.focus = false
+    }
+
     Connections {
         target: tdLibWrapper
         onFileUpdated: {
@@ -313,7 +382,7 @@ Column {
                 }
             }
             IconButton {
-                visible: utilities.supportsGeoLocation() && newMessageTextField.text === ""
+                visible: utilities.supportsGeoLocation() && !newMessageTextField.text
                 icon.source: "image://theme/icon-m-location"
                 icon.sourceSize {
                     width: Theme.iconSizeMedium
@@ -681,11 +750,10 @@ Column {
                 focus: appSettings.focusTextAreaOnChatOpen
                 EnterKey.onClicked: if (appSettings.sendByEnter) {
                     var messageText = newMessageTextField.text
+                    // Remove the added new line
                     newMessageTextField.text = messageText.substring(0, newMessageTextField.cursorPosition -1) + messageText.substring(newMessageTextField.cursorPosition)
                     sendMessage()
-                    newMessageTextField.text = ""
-                    if(!appSettings.focusTextAreaAfterSend)
-                        newMessageTextField.focus = false
+
                 }
 
                 EnterKey.enabled: !inlineQuery.userNameIsValid && (!appSettings.sendByEnter || (appSettings.sendAttachmentByEnter ? newMessageSendButton.enabled : text.length))
@@ -722,23 +790,26 @@ Column {
 
         IconButton {
             id: newMessageSendButton
-            icon.source: "image://theme/icon-m-chat"
+            icon.source: slowModeExpiresIn ? null : "image://theme/icon-m-chat"
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Theme.paddingSmall
             visible: !inlineQuery.userNameIsValid && (!appSettings.sendByEnter || (!appSettings.sendAttachmentByEnter && attachmentPreviewRow.visible))
-            enabled: (/*chatPage.hasSendPrivilege('can_send_basic_messages') &&*/ newMessageTextField.text.length !== 0)
-                     || attachmentPreviewRow.attachmentSelected
-            /*icon.opacity: !enabled || (!attachmentPreviewRow.attachmentSelected && !chatPage.hasSendPrivilege('can_send_basic_messages'))
-                          ? Theme.opacityLow : 1.0*/
-            onClicked: {
-                /*if (!attachmentPreviewRow.attachmentSelected && !chatPage.hasSendPrivilege('can_send_basic_messages')) {
-                    appNotification.show(qsTr("The admins of this group don't allow sending text messages.", "app notification text"))
-                    return
-                }*/
-                sendMessage()
-                newMessageTextField.text = ""
-                if(!appSettings.focusTextAreaAfterSend)
-                    newMessageTextField.focus = false
+            enabled: !!newMessageTextField.text || attachmentPreviewRow.attachmentSelected || slowModeExpiresIn
+            icon.visible: !slowModeExpiresIn
+            icon.opacity: !enabled || (!attachmentPreviewRow.attachmentSelected && !canSendBasicMessages)
+                          ? Theme.opacityLow : 1.0
+            onClicked: sendMessage()
+
+            Label {
+                anchors.fill: parent
+                text: Format.formatDuration(slowModeExpiresIn)
+                visible: !!slowModeExpiresIn
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: Theme.secondaryColor
+                font.pixelSize: Theme.fontSizeSmall
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Theme.fontSizeTiny
             }
         }
 

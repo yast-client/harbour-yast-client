@@ -59,7 +59,7 @@ Item {
                     }
 
                     messagesModel: pinnedMessagesModel
-                    newMessageColumn.show: false
+                    canSendMessages: false
                     readable: false
 
                     onJumpedTo: {

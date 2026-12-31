@@ -40,13 +40,7 @@ Page {
     readonly property bool isBot: isPrivateOrSecretChat && userInformation.type['@type'] === 'userTypeBot'
 
     readonly property bool canGetMembers: !!(groupFullInformation && groupFullInformation.can_get_members)
-    readonly property bool userIsMember: (isPrivateOrSecretChat && chatInformation["@type"]) || // should be optimized
-                                isGroup && (
-                                    (groupInformation.status["@type"] === "chatMemberStatusMember")
-                                    || (groupInformation.status["@type"] === "chatMemberStatusAdministrator")
-                                    || (groupInformation.status["@type"] === "chatMemberStatusRestricted" && groupInformation.status.is_member)
-                                    || (groupInformation.status["@type"] === "chatMemberStatusCreator" && groupInformation.status.is_member)
-                                    )
+    readonly property bool userIsMember: (isPrivateOrSecretChat && chatInformation["@type"]) || (isGroup && Functions.statusIsMember(groupInformation.status))
     readonly property bool isGroupCreator: isGroup && groupInformation.status["@type"] === "chatMemberStatusCreator"
     readonly property bool canChangeGroupInfo: isGroup && Functions.hasGroupPermission('can_change_info', 'can_change_info', chatManager.permissions, groupInformation)
 

@@ -32,7 +32,7 @@ Page {
     property bool isChannel: chatManager.isChannel
     property bool isBot: chatManager.isBot
     property bool viewAsTopics: chatManager.viewAsTopics
-    property bool isDeletedUser: !!chatPartnerInformation && chatPartnerInformation.type['@type'] === "userTypeDeleted"
+    property bool isDeletedUser: !!chatPartnerInformation && (chatPartnerInformation.type['@type'] === "userTypeDeleted" || chatPartnerInformation.type['@type'] === "userTypeUnknown")
     property var chatPartnerInformation: chatManager.userInfo
     property var botInformation
     property var chatGroupInformation: chatManager.groupInfo
@@ -40,20 +40,19 @@ Page {
     property var topicIdToShow
     property var messageIdToShow
     readonly property bool isSavedMessages: chatId === tdData.myUserId
-    readonly property bool userIsMember: ((isPrivateChat || isSecretChat) &&
-                                          chatInformation["@type"] &&
-                                          !isSavedMessages) || // should be optimized
-                                (isBasicGroup || isSupergroup) && (
-                                    (chatGroupInformation.status["@type"] === "chatMemberStatusMember")
-                                    || (chatGroupInformation.status["@type"] === "chatMemberStatusAdministrator")
-                                    || (chatGroupInformation.status["@type"] === "chatMemberStatusRestricted" && chatGroupInformation.status.is_member)
-                                    || (chatGroupInformation.status["@type"] === "chatMemberStatusCreator" && chatGroupInformation.status.is_member)
-                                    )
-    readonly property bool canSendMessages: hasSendPrivilege("can_send_basic_messages")
+    readonly property bool userIsMember: (isBasicGroup || isSupergroup) && Functions.statusIsMember(chatGroupInformation.status)
+    readonly property bool canSendMessages: (isBasicGroup || isSupergroup) ? Functions.hasGroupPermissions(function(check) {
+                return ['can_send_basic_messages', 'can_send_audios', 'can_send_documents', 'can_send_photos', 'can_send_videos', 'can_send_video_notes', 'can_send_voice_notes', 'can_send_polls', 'can_send_other_messages']
+                    .some(check)
+            }, chatManager.permissions, chatGroupInformation)
+        : ((!isSecretChat || isSecretChatReady) && !isDeletedUser)
+    readonly property bool canSendBasicMessages: hasSendPrivilege('can_send_basic_messages')
+
     property bool doSendBotStartMessage
     property string sendBotStartMessageParameter
     property bool timepointStatus
     readonly property bool useLinkPreviews: !isSecretChat || settings.secretLinkPreviews
+    property int slowModeExpiresIn
 
     readonly property MessagesView messagesView: viewAsTopics ? null : contentLoader.item
     readonly property TopicsListView topicsListView: viewAsTopics ? contentLoader.item : null
@@ -131,7 +130,7 @@ Page {
         return (isBasicGroup || isSupergroup) && Functions.hasGroupPermission(memberPermission, adminPermission, chatManager.permissions, chatGroupInformation)
     }
     function hasSendPrivilege(privilege) {
-        return isPrivateChat || (isSecretChat && isSecretChatReady) || hasGroupPermission(privilege)
+        return ((isPrivateChat || (isSecretChat && isSecretChatReady)) && !isDeletedUser) || hasGroupPermission(privilege)
     }
 
     function resetFocus() {
@@ -158,7 +157,7 @@ Page {
             openTopicsBetaNoticeDialog.start()
 
     // TODO: close when chat is deleted
-    // left the chat, even if from another device; this follows the behaviour in Telegram Desktop
+    // left the chat, even if from another device (follows the behaviour in Telegram Desktop)
     onUserIsMemberChanged:
         if (chatManager.infoInitialized && !userIsMember)
             pageStack.pop(pageStack.previousPage(chatPage))
@@ -187,6 +186,8 @@ Page {
             earlyInitialized = true
 
             if (isBot) tdLibWrapper.getUserFullInfo(chatId)
+            if (isSupergroup && chatGroupInformation.is_slow_mode_enabled)
+                tdLibWrapper.getGroupFullInfo(chatGroupInformation.id, true)
             tdLibWrapper.toggleChatIsMarkedAsUnread(chatId, false)
 
             if (messagesView) messagesView.prepareView()
@@ -238,6 +239,7 @@ Page {
         onUserFullInfoReceivedUpdated:
             if (isBot && userId === chatId)
                 chatPage.botInformation = userFullInfo.bot_info
+        onSupergroupFullInfoReceivedUpdated: if (isSupergroup) slowModeExpiresIn = groupFullInfo.slow_mode_delay_expires_in
     }
 
     Timer {
@@ -246,6 +248,12 @@ Page {
         running: isPrivateChat || isSecretChat
         repeat: true
         onTriggered: chatHeader.updateStatusText()
+    }
+
+    Timer {
+        running: slowModeExpiresIn > 0
+        interval: 1000
+        onTriggered: slowModeExpiresIn -= 1
     }
 
     SilicaFlickable {
@@ -303,7 +311,7 @@ Page {
             }
 
             MenuItem {
-                visible: (chatPage.isSupergroup || chatPage.isBasicGroup) && chatGroupInformation && chatGroupInformation.status["@type"] !== "chatMemberStatusBanned"
+                visible: (isBasicGroup || isSupergroup) && chatGroupInformation && chatGroupInformation.status["@type"] !== "chatMemberStatusBanned"
                 onClicked: {
                     if (chatPage.userIsMember) {
                         var chatId = chatInformation.id
@@ -317,7 +325,7 @@ Page {
             }
 
             MenuItem {
-                visible: chatPage.userIsMember
+                visible: ((isPrivateChat || isSecretChat) && !isSavedMessages) || chatPage.userIsMember
                 text: Functions.getMuteButtonTitle(tdData.chatIsMuted(chatId, chatInformation.notification_settings), chatInformation.notification_settings, highlighted)
                 onClicked: Functions.toggleChatIsMuted(chatId, chatInformation.notification_settings)
             }
